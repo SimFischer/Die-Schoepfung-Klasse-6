@@ -36,7 +36,7 @@ Keine Anmeldung, kein Tracking, keine fremden Server. Nur der Spielstand liegt i
 ## Quellen
 | Was | Von | Lizenz |
 |---|---|---|
-| Menschen (KayKit Adventurers, Character Animations) | Kay Lousberg | CC0 1.0 |
+| Menschen (Mini Characters) | Kenney (www.kenney.nl) | CC0 1.0 |
 | Tiere (Ultimate Animated Animals) | Quaternius | CC0 1.0 |
 | three.js | three.js-Autoren | MIT, siehe `vendor/LICENSE-three.txt` |
 

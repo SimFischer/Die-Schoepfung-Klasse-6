@@ -132,7 +132,7 @@ export const RAT = {
     stimmen: {
       fiete: { name: 'Fiete', kurz: 'Fiete', knopf: 'Mit Fiete sprechen', texte: ['Ich gehe gern zu Fuß. Da kann ich mit den anderen quatschen und bin danach richtig wach.', 'Aber zwischen den ganzen Autos komme ich kaum über die Straße. Das ist gefährlich.'] },
       martina: { name: 'Martina', kurz: 'Martina', knopf: 'Mit Martina sprechen', texte: ['Meine Mutter fährt mich jeden Tag. Dabei wohne ich nur zehn Minuten entfernt.', 'Sie sagt: „Bei dem Verkehr lasse ich dich nicht allein laufen.“ Dabei gehören wir selbst zum Verkehr!'] },
-      ronja: { name: 'Ronja', kurz: 'Ronja', knopf: 'Mit Ronja sprechen', texte: ['Ich wohne weit draußen. Zu Fuß bräuchte ich zwei Stunden.', 'Manche können nicht laufen oder radeln. Vergesst uns nicht, wenn ihr etwas beschließt.'] } },
+      ronja: { name: 'Ronja', kurz: 'Ronja', knopf: 'Mit Ronja sprechen', texte: ['Ich wohne weit draußen. Mit dem Rollstuhl bräuchte ich zwei Stunden.', 'Manche können nicht laufen oder radeln. Vergesst uns nicht, wenn ihr etwas beschließt.'] } },
     grund: { frage: 'Was wäre an einem Schulweg ohne Stau das Beste?', wahl: [
       ['Die Luft ist sauberer.', 'Autos mit Benzin oder Diesel stoßen Abgase aus. Sie schaden der Luft und dem Klima.'],
       ['Wir sind sicherer und bewegen uns mehr.', 'Stimmt. Bewegung am Morgen hilft vielen auch beim Aufpassen.'],

@@ -1,56 +1,59 @@
-/* Menschen (KayKit) und Tiere (Quaternius), beide CC0. Umfärben nach dem Vorbild aus dem Märchenland. */
+/* Menschen (Kenney, Mini Characters) und Tiere (Quaternius), beide CC0. */
 import * as T from './vendor/three.js';
 import { teil, eins, kasten, rund } from './welt.js';
 let menschen, tiere;
 export async function modelleLaden() {
   const l = new T.GLTFLoader();
-  [menschen, tiere] = await Promise.all([l.loadAsync('modelle/figuren.glb'), l.loadAsync('modelle/tiere.glb')]);
+  [menschen, tiere] = await Promise.all([l.loadAsync('modelle/menschen.glb'), l.loadAsync('modelle/tiere.glb')]);
 }
 const stoff = new T.MeshLambertMaterial({ vertexColors: true });
-const sr = v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
-function familie(r, g, b) {
-  const h = Math.max(r, g, b), s = h - Math.min(r, g, b);
-  if (h < .22) return 'schwarz'; if (r > .86 && g > .58 && b > .42) return 'haut'; if (s < .13) return 'grau';
-  if (r === h) return b > g + .06 ? 'rot' : 'braun'; return b === h && r > g - .03 ? 'lila' : 'gruen';
-}
-const HELL = { haut: .78, lila: .36, grau: .6, braun: .46, gruen: .36, rot: .3, schwarz: .13 };
-const wams = (haupt, arm, guertel = '#6b4a30') => ['', 'L', 'R'].map(s => ({ nimm: 'wams' + s, farben: { gruen: haupt, braun: s ? arm : guertel } }));
-/** Pulli für Kinder: ohne Gürtel und Schnürung */
-const pulli = (haupt, arm) => ['', 'L', 'R'].map(s => ({ nimm: 'wams' + s, farben: { gruen: haupt, braun: s ? arm : haupt, grau: s ? arm : haupt } }));
-const stiefel = f => ['L', 'R'].map(s => ({ nimm: 'stiefel' + s, farben: { braun: f } }));
-const zopf = (haar, haut) => ({ nimm: 'frauZopf', ohne: [3, 4], farben: { '#0': haar, '#1': haar, ...(haut && { haut }) } });
+const KNOCHEN = ['root', 'leg-left', 'leg-right', 'torso', 'arm-left', 'arm-right', 'head'], TEIL = ['sitz', 'bein', 'bein', 'rumpf', 'arm', 'arm', 'kopf'];
+// Farben: Körperteil + Farbfeld der Vorlage, oder ein einzelnes Stück (s12). ohne = Stücke weglassen.
+const KIND = 1.5, GROSS = 1.95;
 export const LEUTE = {
-  kindA: { rucksack: '#c8503c', mass: .52, kopf: 1.12, teile: [zopf('#8a4a26'), ...pulli('#e0a22f', '#f3e3bd'), ...stiefel('#355c7d')] },
-  kindB: { rucksack: '#e0a22f', mass: .52, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#2f241f', haut: '#c98d62' } }, ...pulli('#2f8a8a', '#f0e6d0'), ...stiefel('#7a4a2c')] },
-  mia: { rucksack: '#e0709a', mass: .5, kopf: 1.12, teile: [zopf('#d9a441'), ...pulli('#7a5aa8', '#efe6f7'), ...stiefel('#4a3f6b')] },
-  karl: { mass: .64, teile: [{ nimm: 'alter', ohne: [1, 2], farben: { grau: '#f4f1ea' } }, ...wams('#5d6f52', '#d8c9a6'), ...stiefel('#5a4030')] },
-  martina: { rucksack: '#d9812f', mass: .52, kopf: 1.12, teile: [zopf('#5a2f1e', '#d9a070'), ...pulli('#4f9a5a', '#f4ecd2'), ...stiefel('#8a5a34')] },
-  markus: { rucksack: '#3f6fa8', mass: .52, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#d8a648' } }, ...pulli('#3f8f6a', '#e9dcae'), ...stiefel('#5b4a3c')] },
-  ronja: { rucksack: '#3f8f8a', mass: .52, kopf: 1.12, teile: [zopf('#c8502e'), ...pulli('#7c2f5c', '#e9c9dc'), ...stiefel('#5a2f3c')] },
-  fiete: { rucksack: '#c8503c', mass: .5, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#a8683a' } }, ...pulli('#4d6fa8', '#dfe6ee'), ...stiefel('#37425a')] },
-  alma: { mass: .62, teile: [{ nimm: 'frau', ohne: [4, 5], farben: { '#0': '#ddd6cc', '#1': '#ddd6cc', '#2': '#ddd6cc', haut: '#b9805a' } }, ...wams('#e0a62e', '#fff6dc'), ...stiefel('#6b4a30')] },
-  enno: { mass: .67, teile: [{ nimm: 'mann', ohne: [7, 8], farben: { braun: '#3b2c22', haut: '#a56f4a' } }, ...wams('#3d5f3a', '#c9b98f'), ...stiefel('#3f2f24')] },
-  jette: { mass: .63, teile: [{ nimm: 'frau', ohne: [4, 5], farben: { '#0': '#c96f35', '#1': '#c96f35', '#2': '#c96f35' } }, ...wams('#2c6a9a', '#e8eef2'), ...stiefel('#e0b02f')] },
-  hinnerk: { mass: .67, teile: [{ nimm: 'mann', ohne: [7, 8], farben: { braun: '#6b4a2c' } }, ...wams('#a8483a', '#ead9b8'), ...stiefel('#3f342c')] },
-  malik: { rucksack: '#3f7fb0', mass: .5, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#1f1916', haut: '#8a5a3c' } }, ...pulli('#d9603b', '#f6d9b8'), ...stiefel('#2f6b52')] },
+  kindA: { nimm: 'female-b', mass: KIND, augen: [18, 19], rucksack: '#c8503c', farben: { kopf33: '#8a4a26', kopf49: '#e0503c' } },
+  kindB: { nimm: 'male-d', mass: KIND, rucksack: '#e0a22f', farben: { kopf33: '#2f241f', kopf37: '#c98d62', arm37: '#c98d62', rumpf55: '#2f8a8a', arm55: '#2f8a8a', arm63: '#2f8a8a', rumpf47: '#f3ead2', rumpf63: '#f3ead2', bein55: '#4a5a8a' } },
+  mia: { nimm: 'female-f', mass: KIND * .95, augen: [26, 27], farben: { kopf33: '#e3b04a', kopf35: '#d39c38', rumpf55: '#7a5aa8', arm55: '#7a5aa8' } },
+  martina: { nimm: 'female-a', mass: KIND, augen: [24, 25], rucksack: '#d9812f', ohne: [4, 5, 6, 7, 8, 9, 10, 11], farben: { s22: '#4a2a1e', s26: '#4a2a1e', kopf35: '#b97a52', arm35: '#b97a52', rumpf34: '#b97a52', rumpf21: '#4f9a5a', arm21: '#4f9a5a' } },
+  markus: { nimm: 'male-e', mass: KIND, rucksack: '#3f6fa8', farben: { arm55: '#e0aa86', rumpf49: '#c8503c', bein49: '#5a6b8a', bein63: '#5a6b8a' } },
+  ronja: { nimm: 'female-c', mass: KIND, augen: [16, 17], stuhl: true, ohne: [10], farben: { kopf51: '#c8502e', kopf47: '#f0c040', kopf33: '#eab592', arm33: '#eab592', rumpf32: '#eab592', rumpf17: '#8c3f70', arm17: '#8c3f70', rumpf47: '#5a3a6a', bein33: '#3f8f8a', bein37: '#f4efe4' } },
+  fiete: { nimm: 'male-e', mass: KIND * .95, rucksack: '#c8503c', ohne: [24, 10, 11], farben: { arm55: '#e0aa86', kopf35: '#d8a648', rumpf63: '#4d7fc0', arm63: '#4d7fc0', rumpf49: '#3b5f92', bein49: '#6b5a48', bein63: '#6b5a48' } },
+  malik: { nimm: 'male-a', mass: KIND * .95, rucksack: '#3f7fb0', ohne: [19], farben: { rumpf41: '#e0653b', arm41: '#e0653b' } },
+  karl: { nimm: 'male-b', mass: GROSS * .96, farben: { kopf33: '#f1eee8', s21: '#f1eee8', kopf35: '#c9c2b8', rumpf47: '#5d7f52', arm47: '#5d7f52', bein17: '#6b5a48', bein33: '#4a3728', bein37: '#5a4636' } },
+  alma: { nimm: 'female-d', mass: GROSS * .94, augen: [15, 16], farben: { kopf33: '#d9d3ca', kopf37: '#b9805a', arm37: '#b9805a', rumpf51: '#e0a62e', arm51: '#e0a62e', bein51: '#7a5a3a' } },
+  enno: { nimm: 'male-g', mass: GROSS * 1.03, ohne: [19, 20], farben: { kopf51: '#3b2c22', kopf37: '#b07a55', arm37: '#b07a55', rumpf53: '#4a7a46', arm53: '#4a7a46', rumpf33: '#6b4a30', arm33: '#4a7a46', bein37: '#5a5038', bein33: '#4a3728' } },
+  jette: { nimm: 'female-e', mass: GROSS * .97, augen: [18, 19], farben: { s15: '#c96f35', s16: '#c96f35', rumpf63: '#f0c030', arm63: '#f0c030', rumpf53: '#2c6a9a', rumpf33: '#2c6a9a', bein63: '#e0b02f', bein53: '#c89a20', arm17: '#e6ad88' } },
+  hinnerk: { nimm: 'worker', mass: GROSS, ohne: [21, 22, 23], strohhut: true, farben: { kopf55: '#6b4a2c', s14: '#2b2624', s15: '#2b2624', s16: '#2b2624', kopf35: '#e6ad88', arm35: '#e6ad88', rumpf62: '#c8503c', arm17: '#c8503c', bein49: '#5a4030' } },
 };
-function koerper(teile, namen, skelett) {
-  const P = [], N = [], C = [], SI = [], SW = [], IX = [], f = new T.Color();
-  for (const w of teile) {
-    const m = menschen.scene.getObjectByName(w.nimm), a = m.geometry.attributes, s = P.length / 3;
-    for (let i = 0; i < a.position.count; i++) {
-      P.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); N.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i));
-      for (let j = 0; j < 4; j++) { SI.push(a.skinIndex.getComponent(i, j)); SW.push(a.skinWeight.getComponent(i, j)); }
-      let l = [0, 1, 2].map(k => (a._farbe.getComponent(i, k) / 255) ** 2); const [r, g, b] = l.map(sr), fam = familie(r, g, b), neu = w.farben?.['#' + a._stueck.getX(i)] ?? w.farben?.[fam];
-      if (neu) { const q = T.MathUtils.clamp((.3 * r + .59 * g + .11 * b) / HELL[fam], .72, 1.22); f.set(neu); l = f.toArray().map(v => Math.min(1, v * q * q)); }
-      C.push(...l);
-    }
-    const ix = m.geometry.index.array; for (let i = 0; i < ix.length; i += 3) if (!w.ohne?.includes(a._stueck.getX(ix[i]))) IX.push(s + ix[i], s + ix[i + 1], s + ix[i + 2]); // ohne = strenge Augenbrauen weglassen
+const linear = v => (v / 255) ** 2.2, hell = l => .3 * l[0] + .59 * l[1] + .11 * l[2];
+/** Umgefärbte Kopie der Vorlage. Schattierungen der Vorlage bleiben erhalten. */
+const koerper = p => { const g = stoffteil(p); if (!p.augen) return g; const v = menschen.scene.getObjectByName('male-a').geometry.attributes._art, alle = [...new Set(Array.from({ length: v.count }, (_, i) => v.getY(i)))]; return T.mergeGeometries([g, stoffteil({ nimm: 'male-a', ohne: alle.filter(x => x !== 13 && x !== 14) })]); }; // augen = freundliche runde Augen statt der strengen
+function stoffteil({ nimm, farben = {}, ohne = [], augen = [] }) {
+  ohne = [...ohne, ...augen];
+  const v = menschen.scene.getObjectByName(nimm).geometry, { _farbe: f, _art: a, position, normal } = v.attributes, n = position.count, C = [], SI = [], SW = [], feld = i => TEIL[a.getZ(i)] + a.getX(i), mittel = {}, q = new T.Color();
+  for (let i = 0; i < n; i++) { const m = mittel[feld(i)] ??= [0, 0]; m[0] += hell([linear(f.getX(i)), linear(f.getY(i)), linear(f.getZ(i))]); m[1]++; }
+  for (let i = 0; i < n; i++) {
+    let l = [linear(f.getX(i)), linear(f.getY(i)), linear(f.getZ(i))]; const neu = farben['s' + a.getY(i)] ?? farben[feld(i)];
+    if (neu) { const m = mittel[feld(i)], s = T.MathUtils.clamp(hell(l) / (m[0] / m[1]), .78, 1.2); l = q.set(neu).toArray().map(x => Math.min(1, x * s)); }
+    C.push(...l); SI.push(a.getZ(i), 0, 0, 0); SW.push(1, 0, 0, 0);
   }
-  const g = new T.BufferGeometry(); g.setIndex(IX);
-  for (const [n, d, k] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['skinWeight', SW, 4]]) g.setAttribute(n, new T.Float32BufferAttribute(d, k));
-  g.setAttribute('skinIndex', new T.Uint16BufferAttribute(SI, 4));
-  const m = new T.SkinnedMesh(g, stoff); m.bind(skelett, new T.Matrix4()); return m;
+  const g = new T.BufferGeometry(); g.setAttribute('position', position); g.setAttribute('normal', new T.Float32BufferAttribute(Array.from({ length: n * 3 }, (_, i) => normal.getComponent(i / 3 | 0, i % 3)), 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setAttribute('skinIndex', new T.Uint16BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(SW, 4));
+  const ix = v.index.array, IX = []; for (let i = 0; i < ix.length; i += 3) if (!ohne.includes(a.getY(ix[i]))) IX.push(ix[i], ix[i + 1], ix[i + 2]); g.setIndex(IX); return g;
+}
+/** Eigene Bewegungen auf Grundlage von Stehen oder Sitzen: [Zeit, x, y, z] in Grad */
+function bewegung(name, grund, spuren, hopp) {
+  const e = new T.Euler(), q = new T.Quaternion(), neu = Object.entries(spuren).map(([k, l]) => new T.QuaternionKeyframeTrack(k + '.quaternion', l.map(p => p[0]), l.flatMap(p => q.setFromEuler(e.set(...p.slice(1).map(w => w * Math.PI / 180))).toArray()))), dauer = Math.max(...neu.map(t => t.times[t.times.length - 1]));
+  const rest = grund.tracks.filter(t => !neu.some(x => x.name === t.name)).map(t => { const c = t.clone(), n = c.getValueSize(); c.times = new Float32Array([0]); c.values = c.values.slice(0, n); return c; });
+  if (hopp) { const r = rest.find(t => t.name === 'root.position'), [x, y, z] = r ? r.values : [0, 0, 0]; if (r) rest.splice(rest.indexOf(r), 1); neu.push(new T.VectorKeyframeTrack('root.position', [0, dauer / 4, dauer / 2, dauer * .75, dauer], [0, .09, 0, .09, 0].flatMap(h => [x, y + h, z]))); }
+  return new T.AnimationClip(name, dauer, [...rest, ...neu]);
+}
+let satz;
+function bewegungen(sitzt) {
+  satz ??= {}; if (satz[sitzt]) return satz[sitzt]; const c = n => menschen.animations.find(a => a.name === n), ruhe = c(sitzt ? 'wheelchair-sit' : 'idle');
+  return satz[sitzt] = [['steht', ruhe], ['geht', c('walk')], ['rennt', c('sprint')], ['Sit_Chair_Idle', c('sit')], ['nickt', c('emote-yes')],
+    ['Waving', bewegung('Waving', ruhe, { 'arm-right': [[0, 0, 0, -22], [.22, 0, 0, -58], [.44, 0, 0, -22], [.66, 0, 0, -58], [.88, 0, 0, -22]], 'arm-left': [[0, 0, 0, -62], [.88, 0, 0, -62]], head: [[0, 0, 0, 5], [.44, 0, 0, -5], [.88, 0, 0, 5]] })],
+    ['Cheering', bewegung('Cheering', ruhe, { 'arm-right': [[0, 0, 0, -38], [.2, 0, 0, -66], [.4, 0, 0, -38], [.6, 0, 0, -66], [.8, 0, 0, -38]], 'arm-left': [[0, 0, 0, 38], [.2, 0, 0, 66], [.4, 0, 0, 38], [.6, 0, 0, 66], [.8, 0, 0, 38]], head: [[0, -6, 0, -4], [.4, -10, 0, 4], [.8, -6, 0, -4]] }, !sitzt)],
+    ['Interact', bewegung('Interact', ruhe, { 'arm-right': [[0, 0, 50, 35], [.3, 0, 72, 5], [.6, 0, 50, 35], [.9, 0, 72, 5], [1.2, 0, 50, 35]], 'arm-left': [[0, 0, 0, -62], [.45, 0, -45, -35], [.9, 0, -45, -35], [1.2, 0, 0, -62]], head: [[0, 0, 0, 0], [.3, 7, 5, 0], [.6, -2, 0, 0], [.9, 7, -5, 0], [1.2, 0, 0, 0]] })]].map(([n, k]) => [n, k]);
 }
 class Wesen extends T.Group {
   tempo = 0; pose = ''; gewicht = {}; spiele = {};
@@ -65,24 +68,23 @@ class Wesen extends T.Group {
   }
 }
 const stueck = l => { const m = new T.Mesh(eins(l), stoff); m.castShadow = true; return m; }, dunkler = f => '#' + new T.Color(f).multiplyScalar(.6).getHexString();
-const rucksack = f => stueck([teil(kasten(.52, .56, .22), f, [0, .88, -.4]), teil(kasten(.4, .24, .1), dunkler(f), [0, .76, -.53]), teil(kasten(.54, .1, .24), dunkler(f), [0, 1.13, -.4]), ...[-.2, .2].map(x => teil(kasten(.08, .5, .05), dunkler(f), [x, .92, .27], [-.08, 0, 0]))]);
-/** Aufdruck auf dem Pulli: ein heller Kreis mit buntem Punkt */
-const aufdruck = f => stueck([teil(rund(.15, .15, .04, 16), '#fff6e0', [0, .84, .325], [Math.PI / 2 - .12, 0, 0]), teil(rund(.085, .085, .05, 5), f, [0, .84, .335], [Math.PI / 2 - .12, 0, 0])]);
+const rucksack = f => stueck([teil(kasten(.2, .2, .09), f, [0, .265, -.165]), teil(kasten(.15, .09, .05), dunkler(f), [0, .225, -.225]), teil(kasten(.21, .04, .1), dunkler(f), [0, .355, -.165])]);
 export class Mensch extends Wesen {
-  ruhig = 'Idle_A'; geh = 'Walking_A'; lauf = 'Running_A';
+  ruhig = 'steht'; geh = 'geht'; lauf = 'rennt';
   constructor(wer) {
-    super(); const plan = LEUTE[wer], k = T.klon(menschen.scene.getObjectByName('skelett')), kn = {};
-    k.traverse(o => { kn[o.userData.name ?? o.name] = o; });
-    const v = menschen.scene.getObjectByName(plan.teile[0].nimm).skeleton, namen = v.bones.map(b => b.userData.name ?? b.name), sk = new T.Skeleton(namen.map(n => kn[n]), v.boneInverses);
-    const m = koerper(plan.teile, namen, sk); m.castShadow = true; m.frustumCulled = false; k.add(m);
-    if (plan.kopf) kn.head.scale.setScalar(plan.kopf);
-    const i = new T.Group(); i.scale.setScalar(plan.mass); i.add(k); this.add(i); this.hoehe = 2.2 * plan.mass; this.kopf = kn.head; this.kopfUmkehr = v.boneInverses[namen.indexOf('head')];
-    this.bewegen(menschen.animations.map(c => [c.name, c]), k); this.spiele.Walking_A.timeScale = 1.35;
-    if (plan.rucksack) { const r = new T.Group(); r.applyMatrix4(v.boneInverses[namen.indexOf('chest')]); r.add(rucksack(plan.rucksack), aufdruck(plan.rucksack)); kn.chest.add(r); }
+    super(); const plan = LEUTE[wer], ruhe = menschen.scene.getObjectByName(plan.nimm).userData.ruhe, kn = {}, k = new T.Group();
+    for (const n of KNOCHEN) { kn[n] = new T.Bone(); kn[n].name = n; kn[n].position.set(...ruhe[n]); }
+    k.add(kn.root); kn.root.add(kn['leg-left'], kn['leg-right'], kn.torso); kn.torso.add(kn['arm-left'], kn['arm-right'], kn.head); k.updateMatrixWorld(true);
+    const m = new T.SkinnedMesh(koerper(plan), stoff), sk = new T.Skeleton(KNOCHEN.map(n => kn[n])); m.bind(sk, new T.Matrix4()); m.castShadow = true; m.frustumCulled = false; k.add(m);
+    if (plan.stuhl) { const s = new T.Mesh(koerper({ nimm: 'wheelchair' }), stoff); s.castShadow = true; k.add(s); }
+    const i = new T.Group(); i.scale.setScalar(plan.mass); i.add(k); this.add(i); this.hoehe = (plan.stuhl ? .68 : .77) * plan.mass; this.kopf = kn.head; this.kopfUmkehr = sk.boneInverses[KNOCHEN.indexOf('head')];
+    this.bewegen(bewegungen(!!plan.stuhl), k); if (plan.rucksack) { const r = new T.Group(); r.applyMatrix4(sk.boneInverses[KNOCHEN.indexOf('torso')]); r.add(rucksack(plan.rucksack)); kn.torso.add(r); }
+    if (plan.strohhut) { const h = stueck([teil(rund(.27, .29, .025, 14), '#e3c777', [0, .645, .01]), teil(rund(.15, .185, .12, 14), '#ecd48c', [0, .71, .01]), teil(rund(.187, .19, .035, 14), '#a8483a', [0, .67, .01])]), g = new T.Group(); g.applyMatrix4(this.kopfUmkehr); g.add(h); kn.head.add(g); }
+    if (plan.stuhl) { const b = new T.Box3().setFromObject(k.children[2]); k.position.y = -b.min.y; }
   }
 }
-/** Setzt etwas auf den Kopf. Maße wie bei der stehenden Figur, Scheitel etwa bei 2,15. */
-export function aufsetzen(m, ding) { const g = new T.Group(); g.applyMatrix4(m.kopfUmkehr); g.add(ding); m.kopf.add(g); return g; }
+/** Setzt etwas auf den Kopf. Maße: Scheitel etwa bei 2,15. */
+export function aufsetzen(m, ding) { const g = new T.Group(), h = new T.Group(); g.applyMatrix4(m.kopfUmkehr); h.scale.set(.46, .36, .46); h.position.y = -.09; h.add(ding); g.add(h); m.kopf.add(g); return g; }
 const TIERMASS = { kuh: .26, reh: .22, hirsch: .27, fuchs: .19, esel: .27 };
 export class Tier extends Wesen {
   ruhig = 'Idle'; geh = 'Walk';

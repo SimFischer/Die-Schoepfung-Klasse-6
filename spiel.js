@@ -46,7 +46,7 @@ const setzen = (f, d, v) => { f.d = d; f.vor = v; ausrichten(f); const o = hinde
 const drehenZu = (f, d) => { f.vor = tangente(d.clone().sub(f.d), f.d); };
 const HEIM = { mia: [-7, -3.7, -4, 1], karl: [-9.3, -4.3, -4, 1], jette: [.3, 6.4, 3, 6], hinnerk: [10.3, 3.2, 6, 3], malik: [5.4, -2.6, 3, -3], martina: [8.6, -7.4, 6, -4], markus: [-13.1, -1.5, -10, 0], ronja: [6.4, 9.7, 4, 6], fiete: [2.2, -13.1, 2.4, -9], alma: [-9.4, 9.3, -6, 6], enno: [-2.2, -10.8, -3, -6] };
 /** Wer bei welchem Problem woanders steht */
-const STEHT = { schulweg: { fiete: [20.2, -2.2, 18, 3], martina: [16.9, 2.5, 17, -2], ronja: [19.7, 2.6, 19, -2] }, muellberg: { malik: [20.1, 1.5, 22, 1], markus: [24.2, 2.9, 22, 1], hinnerk: [24, 4.9, 23, 0] }, nacht: { markus: [8.4, -4.6, 9, -9], enno: [11.6, -4.4, 9, -9], karl: [7.9, 2.6, 3, 2] } };
+const STEHT = { schulweg: { fiete: [20.2, -2.2, 18, 3], martina: [16.9, 2.5, 17, -2], ronja: [22.9, 1.7, 21, -2] }, muellberg: { malik: [20.1, 1.5, 22, 1], markus: [24.2, 2.9, 22, 1], hinnerk: [24, 4.9, 23, 0] }, nacht: { markus: [8.4, -4.6, 9, -9], enno: [11.6, -4.4, 9, -9], karl: [7.9, 2.6, 3, 2] } };
 const leute = {}; for (const [k, p] of Object.entries(HEIM)) { leute[k] = hinstellen(new Mensch(k), ...p); hindernisse.push({ d: leute[k].d, r: .35, f: leute[k] }); }
 leute.hirsch = hinstellen(new Tier('hirsch'), -1.2, -6.2, 2, -6); hindernisse.push({ d: leute.hirsch.d, r: .5, f: leute.hirsch });
 const REDET = { Mia: 'mia', 'Opa Karl': 'karl', Markus: 'markus', Martina: 'martina', Ronja: 'ronja', Fiete: 'fiete' };
@@ -113,7 +113,10 @@ function kameraSchritt(dt) {
 }
 const auf = (d, h) => d.clone().multiplyScalar(R + boden(d) + h);
 /** Nahaufnahme: schaut eine Figur von vorn an. Das Gesicht bleibt über der Tafel. */
-function nah(f, weit = 3.4) { const h = f.hoehe, s = V().crossVectors(f.d, f.vor).normalize(), p = ueberBoden(auf(f.d, h * .8 + .35).addScaledVector(f.vor, weit).addScaledVector(s, weit * .3)); return { p, l: auf(f.d, h * .8 - weit * .2), o: f.d, fov: 45, ohneMich: f !== ich }; }
+function nah(f, weit = 3.4) { const h = f.hoehe, s = V().crossVectors(f.d, f.vor).normalize(); let q = .3;
+  // Seite suchen, von der aus nichts im Bild steht
+  const frei3 = x => [.35, .55, .75, .95].every(t => { const n = f.d.clone().addScaledVector(f.vor, weit * t / R).addScaledVector(s, weit * x * t / R).normalize(); return !hindernisse.some(o => o.f !== f && o.f !== ich && o.d.distanceTo(n) * R < o.r + .2); }); suche: for (const w of [weit, weit * .78]) for (const x of [.3, -.3, .6, -.6, .9, -.9, 0]) { weit = w; if (frei3(x)) { q = x; break suche; } }
+  const p = ueberBoden(auf(f.d, h * .8 + .35).addScaledVector(f.vor, weit).addScaledVector(s, weit * q)); return { p, l: auf(f.d, h * .8 - weit * .2), o: f.d, fov: 45, ohneMich: f !== ich }; }
 
 /* ---------- Laufen ---------- */
 let schlupf = 1, umweg = 0, halte = 0, weg = [], danach = null, frei = false, steckt = 0; const tasten = new Set(), achse = V(), probe = V();
@@ -240,13 +243,13 @@ function fuchsSchritt(dt) { if (!begleiter) return; const l = fuchs.d.distanceTo
 /* ---------- Der siebte Tag ---------- */
 const karlZurBank = () => { const [x, z] = ORT.bank; hinstellen(leute.karl, x + 1, z - 1.2, x + 5, z + 2); };
 async function ruhe() {
-  sperren(); const [bx, bz] = ORT.bank, blick = [bx + Math.sin(.9) * 5, bz + Math.cos(.9) * 5], karl = leute.karl; for (const [f, v] of [[ich, -.42], [karl, .42]]) { hinstellen(f, bx + v * .62, bz - v * .78, ...blick); f.quaternion.copy(welt.bank.quaternion); f.pose = 'Sit_Chair_Idle'; } ich.lift = -.02; const d = ich.d.clone(), vor = ich.vor.clone(), seite = V().crossVectors(d, vor).normalize(), s = uhr;
+  sperren(); const [bx, bz] = ORT.bank, blick = [bx + Math.sin(.9) * 5, bz + Math.cos(.9) * 5], karl = leute.karl; for (const [f, v] of [[ich, -.42], [karl, .42]]) { hinstellen(f, bx + v * .62, bz - v * .78, ...blick); f.quaternion.copy(welt.bank.quaternion); f.pose = 'Sit_Chair_Idle'; f.lift = .42; ausrichten(f, 0); f.position.addScaledVector(f.vor, f === karl ? .16 : .12); } const d = ich.d.clone(), vor = ich.vor.clone(), seite = V().crossVectors(d, vor).normalize(), s = uhr;
   hinstellen(fuchs, bx + 1.2, bz + 1.9, ...blick); fuchs.tempo = 0; hinstellen(herde[3], bx - 1.2, bz + 2.6, ...blick); abendSoll = 1;
   kam.fest = () => { const t = Math.min(1, (uhr - s) / 30), e = t * t * (3 - 2 * t); return { p: auf(d, 1.7 + e * 7).addScaledVector(vor, -3.6 - e * 10).addScaledVector(seite, 1.6 + e * 2), l: auf(d, 1.3 - e * 1.6).addScaledVector(vor, 5), o: d, fov: 50, k: 1.5 }; };
   let mahnt = 0; ruhigTippen = () => { if (uhr > mahnt) { mahnt = uhr + 4; himmelstext(RUHE.antippen); } };
   for (const z of RUHE.zeilen) { himmelstext(z); await warte(4.6); himmelstext(''); await warte(1.5); } nachtSoll = .75; await warte(3.5); ruhigTippen = null;
   const satz = await new Promise(r => { const t = el('textarea'); t.rows = 2; t.maxLength = 140; t.value = RUHE.beginn; t.setAttribute('aria-label', RUHE.vorsatz); const b = knopf(RUHE.fertig, () => r(t.value.trim()), 'haupt'); b.disabled = true; t.oninput = () => { b.disabled = t.value.trim().length < RUHE.beginn.trim().length + 4; }; zeige('', el('h2', '', RUHE.vorsatz), t, el('p', 'klein', RUHE.hinweis), reihe(b)); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
-  himmelstext(satz); stand.ruhe = true; sichern(); const ende = lab => { himmelstext(''); abendSoll = nachtSoll = 0; ich.pose = karl.pose = ''; ich.lift = 0; karlZurBank(); hinstellen(ich, bx + 1.3, bz + 1.1, ...blick); kam.vor.copy(ich.vor); aufstellen(); loslassen(); if (lab) labor(K); }; zeige('schmal', reihe(...(ohne.includes('labor') ? [] : [knopf(LABOR.knopf, () => ende(true))]), knopf(RUHE.frei, () => ende(false), 'haupt')));
+  himmelstext(satz); stand.ruhe = true; sichern(); const ende = lab => { himmelstext(''); abendSoll = nachtSoll = 0; ich.pose = karl.pose = ''; ich.lift = karl.lift = 0; karlZurBank(); hinstellen(ich, bx + 1.3, bz + 1.1, ...blick); kam.vor.copy(ich.vor); aufstellen(); loslassen(); if (lab) labor(K); }; zeige('schmal', reihe(...(ohne.includes('labor') ? [] : [knopf(LABOR.knopf, () => ende(true))]), knopf(RUHE.frei, () => ende(false), 'haupt')));
 }
 
 /* ---------- Reisebuch ---------- */

@@ -1,6 +1,6 @@
 /* Das Tutorial: Die Kinder lernen die Steuerung, indem sie jeden Schritt einmal selbst machen. */
 import { UEBUNG } from './inhalte.js';
-const HAND = '<svg viewBox="0 0 64 64" width="84" height="84"><path d="M25 6c-3 0-5 2-5 5v24l-5-5c-2-2-6-2-7 0-2 2-1 5 0 7l13 17c2 3 5 4 9 4h11c7 0 11-5 11-11V29c0-3-2-5-5-5-2 0-4 1-4 3 0-3-2-5-5-5-2 0-4 1-4 3-1-2-2-3-4-3V11c0-3-2-5-5-5z" fill="#fffaf0" stroke="#26313a" stroke-width="3" stroke-linejoin="round"/></svg>';
+export const HAND = '<svg viewBox="0 0 64 64" width="84" height="84"><path d="M25 6c-3 0-5 2-5 5v24l-5-5c-2-2-6-2-7 0-2 2-1 5 0 7l13 17c2 3 5 4 9 4h11c7 0 11-5 11-11V29c0-3-2-5-5-5-2 0-4 1-4 3 0-3-2-5-5-5-2 0-4 1-4 3-1-2-2-3-4-3V11c0-3-2-5-5-5z" fill="#fffaf0" stroke="#26313a" stroke-width="3" stroke-linejoin="round"/></svg>';
 /** s: { ort(), kamera() → [Blickrichtung, Neigung, Abstand], muell() → Anzahl, naechsterMuell() → Ziel oder null, aufgabe() → gibt es eine?, amZiel(), frei(), gewicht } */
 export function uebung(s, el, knopf, fertig) {
   const finger = matchMedia('(pointer:coarse)').matches, karte = el('div'), geste = el('div'), punkte = el('div', 'punkte'), titel = el('b'), satz = el('p');

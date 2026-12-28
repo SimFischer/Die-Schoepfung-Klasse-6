@@ -1,0 +1,10 @@
+/* Gezeichnete Knopfbilder im Stil der Welt: dicke Umrisse, runde Formen. */
+const s = (inhalt, b = 48) => `<svg viewBox="0 0 48 48" width="${b}" height="${b}" fill="none" stroke="#4a2f1b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${inhalt}</svg>`;
+export const ZEICHEN = {
+  gaertnern: s('<path d="M24 29V17" stroke="#2f6b35" stroke-width="4"/><path d="M24 20C13 21 10 14 10 9c8-1 14 3 14 11z" fill="#8fd05a"/><path d="M24 17c0-8 6-12 14-11 0 7-4 12-14 11z" fill="#6cb84a"/><path d="M12 28h24l-3 14H15z" fill="#e08a4e"/><path d="M10 26h28v6H10z" fill="#f0a268"/>'),
+  kleider: s('<path d="M17 8 6 14l4 10 5-2v18h18V22l5 2 4-10-11-6c-2 5-12 5-14 0z" fill="#ffd34d"/><path d="M24 24l2 4 4 .5-3 3 .8 4.3L24 33.700l-3.800 2 .8-4.300-3-3 4-.5z" fill="#ff8b5c" stroke-width="1.800"/>'),
+  buch: s('<path d="M24 13c-5-4-11-5-18-4v28c7-1 13 0 18 4 5-4 11-5 18-4V9c-7-1-13 0-18 4z" fill="#fff3d2"/><path d="M24 13v28"/><path d="M11 17c3 0 6 .5 8 1.500M11 24c3 0 6 .5 8 1.500" stroke="#b98f5e" stroke-width="2.200"/><path d="M30 8v13l3.500-3 3.500 3V8z" fill="#e8553f"/>'),
+  hilfe: s('<path d="M16 17c0-6 4-9 9-9s9 3 9 8c0 7-9 7-9 14" stroke="#4a2f1b" stroke-width="9"/><circle cx="25" cy="39" r="4.500" fill="#4a2f1b"/><path d="M16 17c0-6 4-9 9-9s9 3 9 8c0 7-9 7-9 14" stroke="#fff" stroke-width="4.500"/><circle cx="25" cy="39" r="2.600" fill="#fff" stroke="none"/>'),
+};
+/** Das Geschenk: Der Deckel ist eine eigene Gruppe und kann aufspringen. */
+export const geschenkBild = b => s('<path d="M8 22h32v20H8z" fill="#ff7d5c"/><path d="M20 22h8v20h-8z" fill="#ffd34d"/><g class="deckel"><path d="M24 13C17 3 8 6 11 11c2 3 8 3 13 2zM24 13c7-10 16-7 13-2-2 3-8 3-13 2z" fill="#ffd34d"/><path d="M5 13h38v9H5z" fill="#ff9a78"/><path d="M19 13h10v9H19z" fill="#ffe07a"/></g>', b);

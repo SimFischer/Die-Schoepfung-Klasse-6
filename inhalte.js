@@ -220,7 +220,14 @@ export const RIFF = { titel: 'Im Meer gesehen', knopf: 'Abtauchen', auftauchen: 
 
 /* ---------- Der eigene Garten ---------- */
 export const GARTEN = { titel: 'Euer Garten', benennen: 'Namen geben', knopfGaeste: 'Wer zieht ein?', knopfSchauen: 'Anschauen', schauen: 'Euer Garten. Tippt, um weiterzugärtnern.',
-  anfang: [ ['Martina', 'Hier dürft ihr pflanzen und bauen, wie ihr wollt. Sucht euch unten etwas aus und tippt auf den Boden. Blöcke könnt ihr auch stapeln.'], ['Martina', 'Wilde Tiere ziehen von allein ein, wenn sie finden, was sie zum Leben brauchen. Wer einmal eingezogen ist, den dürft ihr danach auch selbst dazusetzen.'], ['Martina', 'Vieles ist am Anfang noch verschlossen. Sammelt Müll, löst Aufgaben und entdeckt Tiere, dann bekommt ihr immer mehr dazu.'] ],
+  uebung: {
+    anfang: ['Martina', 'Hier ist noch viel Platz! Schmetterlinge habe ich an dieser Stelle aber lange nicht gesehen. Könnt ihr sie anlocken?'], spaeter: 'Später',
+    blume: ['Pflanzt drei Blumen!', 'Tippt auf die Wiese. Pflanzt sie nah beieinander.'], naeher: 'Noch etwas näher zusammen!',
+    falter: ['Martina', 'Schaut mal, Schmetterlinge! Sie haben bei euch gefunden, was sie brauchen: viele Blüten mit süßem Nektar.'],
+    falter2: ['Martina', 'So geht das mit jedem Tier: Wenn es findet, was es zum Leben braucht, zieht es von allein ein.'],
+    holz: ['Jetzt wird gebaut!', 'Tippt auf die Wiese, dann steht ein Block. Tippt oben auf den Block, dann stapelt ihr.'],
+    ende: ['Martina', 'Geschafft! Ab jetzt gestaltet ihr, wie ihr wollt. Oben links steht, welches Tier als Nächstes einziehen möchte. Findet heraus, was es braucht!'] },
+  wunsch: (b, n) => `${b} Als Nächstes: ${n}`, alleDa: 'Alle Tiere sind eingezogen. Baut, was euch gefällt!',
   laufen: 'Tippt auf den Boden, um dorthin zu laufen.', wegnehmen: 'Tippt an, was ihr wegnehmen wollt.', setzen: n => `${n}: Tippt auf den Boden.`,
   zahl: (n, g, b, bg, t, a) => `${n} von ${g} Dingen · ${b} von ${bg} Blöcken · ${t} von ${a} Tieren angelockt`, drehen: 'Drehen', zu: (n, w) => `${n}: ${w}`, zuViele: 'Mehr Tiere passen hier nicht hin.', zuWeit: 'Dieses Bauwerk ist groß genug. Fangt daneben ein neues an.',
   neu: (n, i, g) => `${n}: neu eingezogen! (${i} von ${g})`, wieder: n => `Wieder da: ${n}`, fort: l => `Weitergezogen: ${l.join(', ')}. Hier fehlt jetzt etwas.`,
@@ -301,7 +308,7 @@ export const LABOR = {
 };
 
 /* ---------- Kleiderkiste: Name, Bild oder Farbe, Bedingung, ganzer Name, Satz ---------- */
-export const KISTE = { knopf: 'Kleiderkiste', neu: 'Neu freigeschaltet!', ansehen: 'Ansehen', anlocken: 'erst im Garten anlocken', stand: (n, g) => `${n} von ${g} Dingen freigeschaltet. Sammelt Müll, löst Aufgaben und entdeckt Tiere, dann kommt mehr dazu.`,
+export const KISTE = { knopf: 'Kleiderkiste', neu: 'Neu freigeschaltet!', neuTitel: 'Ein Geschenk für euch!', geschenk: 'Geschenk!', auspacken: 'Auspacken', antippen: 'Tippt auf das Geschenk.', probieren: 'Tippt etwas an, um es gleich auszuprobieren.', weiterspielen: 'Weiterspielen', zumBauen: 'Zum Gärtnern', gaertnern: 'Gärtnern', beetSatz: 'Pflanzen und bauen', losGaertnern: 'Gleich gärtnern', anlocken: 'erst im Garten anlocken', stand: (n, g) => `${n} von ${g} Dingen freigeschaltet. Sammelt Müll, löst Aufgaben und entdeckt Tiere, dann kommt mehr dazu.`,
   quellen: { muell: ['Müllteil', 'Müllteile'], orte: ['Ort', 'Orte'], rat: ['gelöstes Problem', 'gelöste Probleme'], tiere: ['entdecktes Tier', 'entdeckte Tiere'], gaeste: ['Gast im Garten', 'Gäste im Garten'], tauchen: ['Tauchaufgabe', 'Tauchaufgaben'] },
   faecher: {
     jacke: { titel: 'Jacke', art: 'Jacke', dinge: { eigen: ['Meine', '👕'], rot: ['Mohnrot', '#cf4437'], orange: ['Orange', '#e8792e', ['muell', 2]], blau: ['Flussblau', '#3a7fc4', ['orte', 1]], lila: ['Glockenlila', '#7f5ab8', ['tiere', 2]], gelb: ['Sonnengelb', '#efbd35', ['orte', 4]], gruen: ['Waldgrün', '#4a9a54', ['rat', 1]], koralle: ['Korallenrosa', '#ef7f86', ['tauchen', 1]], regenbogen: ['Regenbogen', 'linear-gradient(#e0503c,#f0b429,#4a9a54,#3a7fc4,#7f5ab8)', ['muell', 24]] } },

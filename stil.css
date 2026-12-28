@@ -134,3 +134,48 @@ body:has(#tauchliste) #himmelstext{top:auto;bottom:9%;font-size:26px}
 #geste.zieh{left:74%;top:58%}
 /* Gespielt wird quer. */
 @media(orientation:portrait) and (pointer:coarse){body::after{content:"Dreht das iPad bitte quer.";position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:30px;text-align:center;background:#1e365c;color:#fff8e6;font-size:32px;font-weight:700}}
+
+/* ---------- Holz, Papier und runde Schrift: die Oberfläche passt zur Welt ---------- */
+:root{--holz:#a56b3a;--holz2:#6d4122;--papier:#fff6df;--rand:#dcc294;--gruen:#2d7d46;--gruen2:#1c552e;--tinte:#3d2a1c}
+html,body,input.namensfeld{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito","Avenir Next","Segoe UI",system-ui,sans-serif}
+button{border:3px solid var(--rand);border-radius:18px;font-weight:750;box-shadow:0 5px 0 #c9a873;background:#fffdf6}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #c9a873}button:hover{border-color:#c9a873}
+button.haupt,#tun{background:linear-gradient(#3b9656,var(--gruen) 60%);background-color:var(--gruen);border-color:#fff8;box-shadow:0 5px 0 var(--gruen2)}button.haupt:active{box-shadow:0 1px 0 var(--gruen2)}
+#tafel,#ziel,#garten,#lehre,#fund,#tauchliste{background:var(--papier);border:5px solid var(--holz);border-radius:24px;box-shadow:0 0 0 3px var(--holz2),0 10px 26px #0b1c2c55}
+#ziel,#tauchliste{border-width:4px;border-radius:20px;margin:3px}#fund{margin:3px}
+#tafel>.name:first-child{display:inline-block;background:var(--gruen);color:#fff;border-radius:99px;padding:3px 18px;margin-bottom:8px;font-size:20px}
+.klein,.wahl small{color:#6b5442}.auftrag{background:#fdeab8;border-radius:16px}.auftrag b{color:#8a4a10}
+textarea,input{border-radius:16px;border-width:3px}
+#meldung{border:3px solid #fff;border-radius:99px;box-shadow:0 5px 0 #1c552e55;padding:8px 22px}
+#tafel.titel{border:0;box-shadow:none;background:none;border-radius:0}#tafel.titel button{box-shadow:0 5px 0 #060d1c}#tafel.titel button.haupt{background:linear-gradient(#ffe08a,#ffc94d);box-shadow:0 5px 0 #b57d18}
+.rahmen .wie{box-shadow:0 5px 0 #134a69}.rahmen .warum{box-shadow:0 5px 0 #6d3f05}
+.labor button,.kleider button,#garten .dinge button{box-shadow:0 3px 0 #d9bd8c;border-radius:16px}.kleider,#garten .dinge,.labor{padding-bottom:8px}
+button[aria-pressed=true]{box-shadow:0 3px 0 var(--gruen)!important;border-color:var(--gruen)}.faecher button{box-shadow:0 3px 0 #d9bd8c}.faecher{padding-bottom:7px}
+#tun,#tauchtun{border-radius:99px;border:4px solid #fff;font-size:22px;padding:12px 32px}
+/* Runde Bildknöpfe oben */
+#knoepfe{gap:10px}#knoepfe button{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;min-width:84px;min-height:0;padding:0;background:none;border:0;box-shadow:none;border-radius:20px}
+#knoepfe .bild{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#8ed16a;box-shadow:0 5px 0 #0b1c2c44,inset 0 -7px 0 #0000001f}#knoepfe .bild svg{width:46px;height:46px}
+#knoepfe #kleider .bild{background:#f79a7b}#knoepfe #buch .bild{background:#6fc0ea}#knoepfe #hilfe .bild{background:#b69be6}#knoepfe #paket .bild{background:#ffe38a}
+#knoepfe .wort{margin-top:-7px;z-index:1;background:var(--papier);border:2px solid var(--holz);border-radius:99px;padding:0 10px;font-size:15px;line-height:1.45;white-space:nowrap}
+#knoepfe .zahl{position:absolute;right:4px;top:-4px;min-width:28px;height:28px;line-height:24px;border-radius:99px;background:#d8402c;border:2px solid #fff;color:#fff;font-size:16px;text-align:center}
+#knoepfe #paket .bild,#knoepfe .neu .bild{animation:huepf 1.5s ease-in-out infinite}@keyframes huepf{0%,60%,100%{transform:none}20%{transform:translateY(-9px) rotate(-7deg)}40%{transform:translateY(0) rotate(5deg)}}
+/* Weg zum nächsten Geschenk */
+#ziel .weg{display:flex;align-items:center;gap:5px;margin-top:4px}#ziel .weg i{width:22px;height:12px;border-radius:9px;background:#ead9b5;border:2px solid #c9a873}#ziel .weg .voll{background:#6cb84a;border-color:#3d7d2b}#ziel .weg span{font-size:22px;line-height:1}
+#ziel .wunsch{margin-top:4px;color:var(--gruen)}
+/* Geschenk fliegt heran */
+#flug{position:fixed;left:50%;top:46%;z-index:5;pointer-events:none;text-align:center;margin:-95px 0 0 -100px;width:200px;animation:flug 2.3s cubic-bezier(.4,0,.3,1) both}#flug b{display:block;color:#fff;font-size:32px;text-shadow:0 3px 0 #6d4122,0 0 12px #6d4122}
+@keyframes flug{0%{transform:scale(0) rotate(-30deg)}14%{transform:scale(1.25) rotate(8deg)}24%,60%{transform:none}70%{transform:translateY(-16px) scale(1.06)}100%{transform:translate(var(--x),var(--y)) scale(.25);opacity:.7}}
+/* Geschenk auspacken */
+#geschenk{position:fixed;inset:0;z-index:6;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;color:#fff;background:radial-gradient(circle,#24476bb0,#0f2038f2)}
+#geschenk h2{font-size:46px;line-height:1.1;margin:0;text-shadow:0 4px 0 #0b1c2c;animation:lobt .45s cubic-bezier(.2,1.7,.4,1)}#geschenk p{font-size:22px;font-weight:650;margin:4px 0;text-shadow:0 2px 6px #0b1c2c}
+#geschenk>*{position:relative}#geschenk .strahlen{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(#ffe38a30 0 9deg,#0000 9deg 24deg);animation:dreht 40s linear infinite;pointer-events:none}@keyframes dreht{to{transform:rotate(1turn)}}
+#geschenk .kiste3{background:none;border:0;box-shadow:none;padding:0;opacity:1;animation:wackelt 1.3s ease-in-out infinite}#geschenk .kiste3 svg{display:block;overflow:visible;filter:drop-shadow(0 12px 14px #0008)}@keyframes wackelt{0%,55%,100%{transform:none}10%,30%{transform:rotate(-6deg) scale(1.04)}20%,40%{transform:rotate(6deg) scale(1.04)}}
+#geschenk.offen .kiste3{animation:none}#geschenk.offen .deckel{transition:transform .6s cubic-bezier(.2,1.2,.5,1),opacity .6s;transform:translate(14px,-34px) rotate(28deg);opacity:0}
+.schnipsel{position:absolute!important;left:50%;top:50%;width:14px;height:10px;border-radius:3px;animation:schnipsel 1.5s ease-out both;pointer-events:none}@keyframes schnipsel{0%{transform:none;opacity:1}60%{opacity:1}100%{transform:translate(var(--a),calc(var(--b) + 160px)) rotate(560deg);opacity:0}}
+#geschenk .gaben{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:14px 0 8px}#geschenk .gaben button{width:172px;min-height:190px;padding:14px 10px;border:5px solid #ffd34d;border-radius:26px;box-shadow:0 7px 0 #b57d18;background:var(--papier);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:gabe .5s cubic-bezier(.2,1.6,.4,1) both}@keyframes gabe{from{transform:translateY(60px) scale(.2);opacity:0}}
+#geschenk .zeichen{font-size:68px;line-height:84px;height:84px;margin-bottom:6px}#geschenk .farbe{width:76px;height:76px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--rand)}#geschenk small{font-size:15px;color:#6b5442;font-weight:600}#geschenk .gaben b{font-size:19px;line-height:1.2}#geschenk .reihe{margin-top:8px;gap:16px;justify-content:center}
+/* Kleine Gartenaufgabe */
+#garten.klein1{width:auto;left:50%}#lehre.gartenlehre .punkte{gap:4px;margin:0}#lehre.gartenlehre .punkte i{width:auto;height:auto;background:none;font-style:normal;font-size:30px;line-height:1.15;opacity:.3;filter:grayscale(1)}#lehre.gartenlehre .punkte .da{opacity:1;filter:none;animation:lobt .4s cubic-bezier(.2,1.7,.4,1)}
+@media(prefers-reduced-motion:reduce){#geschenk *,#flug,#knoepfe .bild{animation-duration:.01s!important;animation-iteration-count:1!important}}
+body:has(#lehre) #meldung{top:196px}
+#ziel{max-width:min(480px,calc(100vw - 580px))}

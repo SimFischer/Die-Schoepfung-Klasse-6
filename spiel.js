@@ -3,6 +3,7 @@ import * as T from './vendor/three.js';
 import { R, ORT, richtung, karte, boden, begehbar, hindernisse, weltBauen, himmelBauen, sicht, STRECK } from './welt.js';
 import { modelleLaden, Mensch, Tier } from './figuren.js';
 import { steuerpad } from './steuer.js';
+import { ZEICHEN } from './zeichen.js';
 import { TITEL, HILFE, UEBUNG, ZIELE, STATIONEN, RAT, RUHE, SAMMELN, BUCH, LABOR, PROLOG, TIERE, GARTEN, RIFF, KISTE } from './inhalte.js';
 import { kiste } from './kiste.js';
 import { vorspann } from './prolog.js';
@@ -19,7 +20,7 @@ const $ = i => document.getElementById(i), tafel = $('tafel'), V = (x = 0, y = 0
 const SPEICHER = 'schoepfung-6', ohne = (adresse.get('ohne') ?? '').split(','), probe0 = adresse.has('start');
 export const alleRaete = ['fluss', 'wiese', 'wald', 'schulweg', 'muellberg', 'nacht'];
 const orte = Object.keys(STATIONEN).filter(k => !ohne.includes(k)), raete = alleRaete.filter(k => !ohne.includes(k));
-const frisch = () => ({ figur: 'kindA', prolog: ohne.includes('prolog'), fertig: [], rate: [], problem: null, mission: {}, begonnen: false, gehoert: [], z: {}, jahr: 0, muell: [], labor: [], tiere: [], namen: {}, garten: [], gaeste: [], erfunden: [], riff: [], ruhe: false, geuebt: false, look: {}, tauch: [], gesehen: [], kloetze: [] });
+const frisch = () => ({ figur: 'kindA', prolog: ohne.includes('prolog'), fertig: [], rate: [], problem: null, mission: {}, begonnen: false, gehoert: [], z: {}, jahr: 0, muell: [], labor: [], tiere: [], namen: {}, garten: [], gaeste: [], erfunden: [], riff: [], ruhe: false, geuebt: false, look: {}, tauch: [], gesehen: [], kloetze: [], geschenke: [], ausgepackt: false, beetGeuebt: null });
 let stand = frisch();
 const sichern = () => { if (!probe0) try { localStorage.setItem(SPEICHER, JSON.stringify(stand)); } catch { /* privater Modus */ } };
 const laden = () => { try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (!Array.isArray(s?.fertig)) return null; if (s.begonnen && !s.problem) s.problem = ['fluss', 'wiese', 'wald'].find(k => !s.rate.includes(k)); return { ...frisch(), gesehen: null, ...s }; } catch { return null; } };
@@ -204,12 +205,13 @@ const fokus = () => tafel.querySelector('button.haupt')?.focus({ preventScroll: 
 const auftrag = t => { const p = el('p', 'auftrag'); p.append(el('b', '', 'Eure Aufgabe: '), t); return p; };
 const mischen = l => { const a = [...l]; for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function sperren() { frei = false; weg = []; danach = null; tasten.clear(); pad.zeigen(false); ich.tempo = 0; for (const i of ['tun', 'ziel', 'knoepfe', 'meldung', 'fund']) $(i).hidden = true; punkt.visible = pfeil.visible = false; }
-function loslassen() { tafel.hidden = true; kam.fest = null; frei = true; pad.zeigen(true); $('knoepfe').hidden = $('ziel').hidden = false; $('gaertnern').hidden = !kannGaertnern(); zielText(); }
+function loslassen() { tafel.hidden = true; kam.fest = null; frei = true; pad.zeigen(true); $('knoepfe').hidden = $('ziel').hidden = false; $('gaertnern').hidden = !kannGaertnern(); $('gaertnern').classList.toggle('neu', !stand.beetGeuebt); kleider.paket(); zielText(); }
 /** Gärtnern geht nach dem ersten geschafften Ort. */
 const kannGaertnern = () => !ohne.includes('gestalten') && stand.prolog && (!orte.length || stand.alles || stand.fertig.length > 0);
 function zielText() {
   const p = phase(), z = $('ziel'), s = p === 'stimmen' ? RAT[problem()] : null; z.replaceChildren(el('div', '', p === 'staunen' ? `${ZIELE.staunen}: ${stand.fertig.filter(k => orte.includes(k)).length} von ${orte.length} Orten` : s ? `${s.ziel} ${ZIELE.stimmen} ${Object.entries(s.stimmen).filter(([k]) => !stand.gehoert.includes(k)).map(([, x]) => x.kurz).join(', ')}.` : ZIELE[p] ?? ''));
-  const n = kleider.naechstes('muell'); z.append(el('div', 'klein', SAMMELN.stand(stand.muell.length, welt.streu.length) + (n && stand.muell.length ? '. ' + SAMMELN.noch(...n) : '')));
+  const n = kleider.naechstes('muell'); z.append(el('div', 'klein', SAMMELN.stand(stand.muell.length, welt.streu.length)));
+  if (n && stand.prolog) { const w = el('div', 'weg'), ab = kleider.vorher('muell'); for (let i = ab; i < n[2]; i++) w.append(el('i', i < stand.muell.length ? 'voll' : '')); w.append(el('span', '', '🎁')); w.title = SAMMELN.noch(n[0], n[1]); z.append(w); }
 }
 const sage = (name, text, weiter = 'Weiter') => new Promise(r => { zeige('', el('div', 'name', name), el('p', '', text), reihe(knopf(weiter, r, 'haupt'))); fokus(); });
 async function gespraech(l) { for (const [n, t] of l) { const f = leute[REDET[n]]; if (f) { drehenZu(f, ich.d); kam.fest = nah(f); f.pose = 'Interact'; warte(.9).then(() => { f.pose = ''; }); } await sage(n, t); } }
@@ -331,6 +333,8 @@ let vorher = 0, zahl = 0, zaeh = 0, bilder = 0, seit = performance.now(); bild.s
 
 /* ---------- Start ---------- */
 new ResizeObserver(() => document.documentElement.style.setProperty('--garten', `${$('garten').offsetHeight}px`)).observe($('garten')); // Beim Gärtnern rückt das Steuerpad über die Leiste.
+for (const k in ZEICHEN) { const b = $(k), i = el('span', 'bild'); i.innerHTML = ZEICHEN[k]; b.replaceChildren(i, el('span', 'wort', b.textContent)); }
+K.gaertnern = k => beet.start(k);
 $('buch').onclick = buch; $('kleider').onclick = () => kleider.oeffnen(); $('gaertnern').onclick = () => beet.start();
 const hilfe = () => new Promise(r => { const l = el('ul'); HILFE.forEach(t => l.append(el('li', '', t))); zeige('mitte', el('h2', '', 'So geht es'), l, reihe(knopf(UEBUNG.nochmal, () => r(true)), knopf('Alles klar', () => r(false), 'haupt'))); fokus(); });
 $('hilfe').onclick = async () => { sperren(); const nochmal = await hilfe(); loslassen(); if (nochmal) ueben(); };

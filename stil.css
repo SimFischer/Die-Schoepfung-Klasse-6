@@ -35,7 +35,7 @@ textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--rand);borde
 #schwarz{position:fixed;inset:0;background:#000;pointer-events:none}
 #himmelstext.mitte{top:38%}
 #raus{position:fixed;top:14px;right:14px}
-#meldung{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--gruen);color:#fff;font-weight:650;border-radius:12px;padding:10px 18px;pointer-events:none}
+#meldung{position:fixed;left:50%;top:122px;max-width:min(560px,calc(100vw - 28px));text-align:center;transform:translateX(-50%);background:var(--gruen);color:#fff;font-weight:650;border-radius:12px;padding:10px 18px;pointer-events:none}
 #ziel .klein{font-weight:500;margin-top:2px}
 .auftrag{background:#eaf3ec;border-radius:10px;padding:9px 14px;max-width:none!important}.auftrag b{color:var(--gruen)}
 .kehrvers{font-weight:750;font-size:22px}.merksatz{font-size:20px;font-weight:600}
@@ -80,3 +80,57 @@ input{font:700 26px ui-monospace,Consolas,monospace;letter-spacing:.15em;text-tr
 .wahl.vier{grid-template-columns:repeat(4,1fr);margin:0 0 12px}.wahl.vier button{text-align:center}
 @media(max-width:640px){.wahl.vier{grid-template-columns:1fr 1fr}}
 #tafel.riff{padding:12px 20px}#tafel.riff p{min-height:56px;margin-bottom:0}#tafel.riff .reihe{margin-top:4px}
+
+/* Startseite: Titel und Knöpfe schweben über dem Planeten im All */
+#tafel.titel{inset:0;transform:none;width:auto;max-height:none;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:#fff8e6;pointer-events:none;padding:max(26px,env(safe-area-inset-top)) 20px max(30px,env(safe-area-inset-bottom))}
+#tafel.titel h1{font-size:clamp(40px,9vmin,92px);font-weight:800;letter-spacing:-.01em;line-height:1.05;margin:0 0 6px;text-shadow:0 0 44px #ffc861aa,0 2px 10px #02040c}
+#tafel.titel p{font-size:clamp(18px,2.9vmin,28px);font-weight:600;margin:0 auto;text-shadow:0 1px 10px #02040c,0 0 3px #02040c}
+#tafel.titel .reihe{justify-content:center;gap:12px;margin:0;pointer-events:auto}
+#tafel.titel button{border-radius:99px;padding:12px 26px;min-height:56px;color:#fff8e6;background:#13233cd9;border-color:#fff8e699}
+#tafel.titel button.haupt{color:#2b2006;background:#ffd36b;border-color:#ffd36b;font-size:22px;padding:12px 34px}
+
+/* Tutorial */
+#lehre{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);width:min(620px,calc(100vw - 28px));background:var(--papier);border-radius:18px;padding:12px 150px 14px 22px;box-shadow:0 10px 40px #0b1c2c55;min-height:104px}
+#lehre b{font-size:24px;line-height:1.25;color:var(--gruen)}#lehre p{margin:2px 0 0}#lehre button{position:absolute;right:12px;top:12px;font-size:15px;padding:6px 12px;min-height:44px}
+#lehre .punkte{display:flex;gap:6px;margin-bottom:6px}#lehre .punkte i{width:26px;height:6px;border-radius:6px;background:var(--rand)}#lehre .punkte .jetzt{background:#e0a22f}#lehre .punkte .gut{background:var(--gruen)}
+#lehre.lob b{font-size:32px;display:inline-block;animation:lobt .4s cubic-bezier(.2,1.7,.4,1)}@keyframes lobt{from{transform:scale(.5)}}
+#geste{position:fixed;left:64%;top:62%;width:84px;height:84px;margin:-20px 0 0 -30px;pointer-events:none;filter:drop-shadow(0 4px 8px #0b1c2c66)}#geste:empty{display:none}
+#geste.tipp svg{animation:tippt 1.5s infinite}@keyframes tippt{0%,55%,100%{transform:none}25%{transform:translateY(12px) scale(.88)}}
+#geste.tipp::before{content:"";position:absolute;left:4px;top:-4px;width:46px;height:46px;border:4px solid #fff;border-radius:50%;animation:welle 1.5s infinite}@keyframes welle{0%,22%{transform:scale(.2);opacity:0}30%{opacity:1}75%,100%{transform:scale(1.5);opacity:0}}
+#geste.zieh,#geste.zoom{left:50%;top:70%}
+#geste.zieh svg{animation:zieht 2.4s ease-in-out infinite}@keyframes zieht{0%,100%{transform:translateX(-110px)}50%{transform:translateX(110px)}}
+#geste.zoom i{position:absolute;left:24px;top:24px;width:38px;height:38px;border-radius:50%;background:#fffaf0;border:3px solid var(--tinte);animation:zoomt 1.8s ease-in-out infinite alternate}#geste.zoom i+i{animation-name:zoomt2}@keyframes zoomt{to{transform:translate(-80px,40px)}}@keyframes zoomt2{to{transform:translate(80px,-40px)}}
+#geste.rad{width:56px;border:4px solid var(--tinte);border-radius:30px;background:#fffaf0}#geste.rad i{position:absolute;left:19px;top:14px;width:10px;height:18px;border-radius:6px;background:var(--gruen);animation:rollt 1s ease-in-out infinite alternate}@keyframes rollt{to{transform:translateY(16px)}}
+@media(max-width:560px){#lehre{padding-right:22px}#lehre button{position:static;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#geste *,#geste::before,#lehre b{animation:none!important}}
+
+/* Entdecktes Tier: kleine Karte am Rand, das Spiel läuft weiter */
+#fund{position:fixed;left:max(14px,env(safe-area-inset-left));top:96px;width:min(330px,calc(100vw - 28px));background:var(--papier);border-radius:16px;border-left:8px solid var(--gruen);padding:12px 16px;box-shadow:0 8px 30px #0b1c2c44;animation:fundt .35s ease-out}@keyframes fundt{from{transform:translateX(-40px);opacity:0}}
+#fund b{color:var(--gruen)}#fund p{margin:2px 0 8px;font-size:17px;line-height:1.35}#fund button{min-height:44px;padding:6px 14px;font-size:16px}
+#tafel section button{margin-top:6px;min-height:44px;padding:6px 14px;font-size:16px}
+@media(prefers-reduced-motion:reduce){#fund{animation:none}}
+
+/* Kleiderkiste und Baukasten */
+.faecher{display:flex;gap:6px;overflow-x:auto;padding:3px;touch-action:pan-x}.faecher button{flex:none;min-height:44px;padding:6px 14px;font-size:16px;border-radius:999px}.faecher button[aria-pressed=true],#garten .faecher button[aria-pressed=true]{background:var(--gruen);border-color:var(--gruen);color:#fff!important}
+#tafel.kiste{padding:12px 14px}#tafel.kiste p{margin:8px 4px 0}#tafel.kiste .reihe{margin-top:6px}
+.kleider{display:flex;gap:8px;overflow-x:auto;padding:8px 3px 4px;touch-action:pan-x;overscroll-behavior:contain}.kleider button{flex:none;width:112px;padding:6px 4px;font-size:15px;line-height:1.2}.kleider button[aria-pressed=true]{background:#e2f1e6;border-color:var(--gruen)}
+.kleider .zeichen{display:block;font-size:30px;line-height:40px;height:40px;margin-bottom:4px}.kleider .farbe{width:40px;border-radius:50%;margin:0 auto 4px;font-size:18px}
+.kleider small,#garten small{display:block;font-weight:500;font-size:13px;color:#55606a;line-height:1.2}button.zu{background:#f1ece0;color:#6a737b}
+#garten .dinge{margin-top:4px}#garten .dinge button{width:112px}#garten .reihe{gap:8px}#garten .reihe .zeichen{display:inline;font-size:20px;margin-right:6px}#garten .reihe button{min-height:44px;padding:6px 12px;font-size:16px}
+@media(max-width:700px){#knoepfe{flex-direction:column;align-items:stretch}#knoepfe button{min-height:44px;padding:6px 12px;font-size:16px}}
+
+/* Tauchgang */
+#tauchliste{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:var(--papier);border-radius:12px;padding:10px 16px;font-size:17px;font-weight:600;pointer-events:none}#tauchliste .ok{color:var(--gruen)}
+#tauchraus{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}#tauchtun{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:21px;padding:14px 28px;border-color:#fff}
+#fund{top:186px}
+body:has(#tauchliste) #himmelstext{top:auto;bottom:9%;font-size:26px}
+
+/* Steuerung mit zwei Daumen */
+#pad{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--garten,0px));width:184px;height:184px;border-radius:50%;touch-action:none;display:grid;place-items:center}
+#pad::before{content:"";position:absolute;inset:12px;border-radius:50%;background:#10243844;border:3px solid #fffc}
+#pad i{position:relative;width:74px;height:74px;border-radius:50%;background:#fffaf0e6;border:3px solid var(--tinte);box-shadow:0 3px 10px #0b1c2c55;transition:transform .12s}#pad.an i{transition:none;background:#fff}
+#tun,#tauchtun{left:auto;right:max(28px,env(safe-area-inset-right));transform:none;touch-action:none;min-height:64px}
+#geste.schieb{left:max(20px,env(safe-area-inset-left));top:auto;bottom:max(20px,env(safe-area-inset-bottom));margin:0 0 26px 74px}#geste.schieb svg{animation:schiebt 2s ease-in-out infinite}@keyframes schiebt{0%,100%{transform:none}45%,65%{transform:translateY(-52px)}}
+#geste.zieh{left:74%;top:58%}
+/* Gespielt wird quer. */
+@media(orientation:portrait) and (pointer:coarse){body::after{content:"Dreht das iPad bitte quer.";position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:30px;text-align:center;background:#1e365c;color:#fff8e6;font-size:32px;font-weight:700}}

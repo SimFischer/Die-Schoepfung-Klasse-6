@@ -3,7 +3,16 @@ export const TITEL = {
   name: 'Die Schöpfung', satz: 'Ein kleiner Planet. Erst staunen, dann hüten.', start: 'Spiel starten', weiter: 'Weiterspielen', neu: 'Neu beginnen', code: 'Merkwort eingeben',
   wahl: 'Wer soll eure Spielfigur sein?', figuren: { kindA: 'Mädchen', kindB: 'Junge' },
 };
-export const HILFE = ['Tippt auf den Boden, um dorthin zu laufen.', 'Zieht mit dem Finger, um euch umzusehen. Mit zwei Fingern kommt ihr näher heran.', 'Der gelbe Pfeil zeigt zur nächsten Aufgabe. Gelbe Zeichen schweben über allen Aufgaben, blaue über Extras.', 'Lauft über herumliegenden Müll, um ihn einzusammeln. Zwölf kleine und große Tiere könnt ihr auch entdecken, manche nur am Wasser.', 'Am Computer gehen auch die Pfeiltasten und Enter.'];
+export const HILFE = ['Links unten ist das Steuerpad. Schiebt den Knopf mit dem linken Daumen, um zu laufen.', 'Zieht mit dem rechten Daumen über den Bildschirm, um euch umzusehen. Mit zwei Fingern kommt ihr näher heran.', 'Ihr könnt auch auf den Boden oder auf ein Zeichen tippen. Dann läuft eure Figur von allein dorthin.', 'Der gelbe Pfeil zeigt zur nächsten Aufgabe. Gelbe Zeichen schweben über allen Aufgaben, blaue über Extras.', 'Lauft über herumliegenden Müll, um ihn einzusammeln. Zwölf kleine und große Tiere könnt ihr auch entdecken, manche nur am Wasser.', 'Mit Müll, Aufgaben und Tieren schaltet ihr Neues frei: für eure Figur in der Kleiderkiste und zum Bauen beim Gärtnern.', 'Am Computer gehen auch die Pfeiltasten und Enter.'];
+/* Das Tutorial am Anfang: [Überschrift, Erklärung] */
+export const UEBUNG = { ueberspringen: 'Überspringen', nochmal: 'Steuerung üben', lob: ['Super!', 'Genau so!', 'Klasse!', 'Sauber!'],
+  laufen: ['Lauft los!', 'Schiebt den Knopf links unten mit dem linken Daumen.'],
+  umsehen: ['Seht euch um!', 'Zieht mit dem rechten Daumen über den Bildschirm.'],
+  zoomFinger: ['Geht näher heran!', 'Zieht zwei Finger auseinander oder schiebt sie zusammen.'],
+  zoomMaus: ['Geht näher heran!', 'Dreht am Mausrad.'],
+  muell: ['Da liegt Müll!', 'Der gelbe Pfeil zeigt euch den Weg. Lauft darüber, dann sammelt ihr ihn ein.'],
+  aufgabe: ['Auf zur ersten Aufgabe!', 'Folgt dem gelben Pfeil bis zum gelben Zeichen.'],
+  knopf: ['Ihr seid da!', 'Drückt auf den grünen Knopf. Gelbe Zeichen sind Aufgaben, blaue sind Extras.'] };
 export const ZIELE = { staunen: 'Entdeckt den Planeten', stimmen: 'Hört euch um:', rat: 'Geht zum Feuerkreis. Dort tagt der Erde-Rat.', waehlen: 'Geht zum Feuerkreis und wählt das nächste Problem.', ruhe: 'Geht zur Bank unter dem rosa Baum.', frei: 'Ihr könnt euch weiter umsehen.' };
 
 /* ---------- Vorspann: die sieben Tage nach 1. Mose 1 ---------- */
@@ -170,7 +179,7 @@ export const RAT = {
 };
 
 /* ---------- Müll sammeln ---------- */
-export const SAMMELN = { stand: (n, g) => `Müll gesammelt: ${n} von ${g}`,
+export const SAMMELN = { noch: (n, was) => `Noch ${n} bis: ${was}`, stand: (n, g) => `Müll gesammelt: ${n} von ${g}`,
   bonus: [ [8, 'Der Fuchs begleitet euch', 'Acht Teile gesammelt! Ein Fuchs hat euch beobachtet. Ab jetzt läuft er mit euch mit.'], [16, 'Ein Blumenkranz', 'Sechzehn Teile gesammelt! Die Kinder im Dorf haben euch einen Blumenkranz geflochten.'], [24, 'Der Regenbogen', 'Der ganze Planet ist sauber! Seht nach oben: ein Regenbogen. In der Bibel ist er das Zeichen dafür, dass Gott die Erde bewahren will (1. Mose 9).'] ] };
 
 /* ---------- Kleine Tiere zum Entdecken ---------- */
@@ -189,13 +198,16 @@ export const TIERE = { taufe: 'Wie soll das Tier heißen?', platz: 'Name', hinwe
     schildkroete: ['Meeresschildkröte', 'Sie kann Plastiktüten mit Quallen verwechseln und fressen. Sauberes Wasser rettet ihr das Leben.'],
     delfin: ['Delfine', 'Delfine sind keine Fische. Sie atmen Luft wie wir. Beim Schlafen bleibt eine Hälfte ihres Gehirns wach.'],
     wal: ['Wal', 'In 1. Mose 1 erschafft Gott am fünften Tag auch die großen Meerestiere. Der Blauwal ist das größte Tier, das wir kennen.'] },
-  alle: ['Opa Karl', 'Ihr habt alle zwölf gefunden! In Psalm 104 staunt auch jemand über die vielen Tiere und dankt Gott dafür.'] };
+  alle: 'Ihr habt alle zwölf gefunden! In Psalm 104 staunt auch jemand über die vielen Tiere und dankt Gott dafür.', benennen: 'Namen geben', knopf: 'Tiere benennen', spaeter: 'Namen könnt ihr auch später im Reisebuch vergeben.' };
 
 /* ---------- Der Tauchgang ---------- */
-export const RIFF = { titel: 'Im Meer gesehen', knopf: 'Abtauchen', auftauchen: 'Auftauchen', auftrag: 'Tippt auf die Tiere, die vorbeischwimmen.', zahl: (n, g) => `${n} von ${g} Meerestieren kennengelernt`,
-  anfang: ['Der fünfte Tag', 'In 1. Mose 1 sagt Gott: Im Wasser soll es von Leben wimmeln. Holt tief Luft und schaut nach, wer dort unten wohnt!'],
+export const RIFF = { titel: 'Im Meer gesehen', knopf: 'Abtauchen', auftauchen: 'Auftauchen', aufgaben: { tiere: 'Tiere finden', plastik: 'Plastik bergen', netz: 'Der Schildkröte helfen', delfine: 'Mit den Delfinen schwimmen' }, gefunden: (t, n, g) => `${t} gefunden! (${n} von ${g})`, geschafft: 'Aufgabe geschafft!',
+  steuerung: 'Schwimmt mit dem linken Daumen. Mit dem rechten seht ihr euch um, auch nach oben und unten.', netzKnopf: 'Netz lösen',
+  plastik: ['Eingesammelt! Eine Plastikflasche zerfällt im Meer erst nach Hunderten von Jahren.', 'Eingesammelt! Schildkröten verwechseln Tüten manchmal mit Quallen.', 'Eingesammelt! Viel Plastik gelangt über Flüsse ins Meer.', 'Eingesammelt! Wieder ein Stück weniger.'],
+  plastikFertig: 'Kein Plastik mehr im Riff. Was an Land in den Mülleimer kommt, landet gar nicht erst im Meer.', netzFertig: 'Die Schildkröte ist frei! Verlorene Fischernetze treiben oft jahrelang im Meer. Taucherinnen und Taucher holen sie wieder heraus.', delfineFertig: 'Ihr gehört dazu! Delfine leben in Gruppen und helfen einander.',
+  anfang: ['Der fünfte Tag', 'In 1. Mose 1 sagt Gott: Im Wasser soll es von Leben wimmeln. Schwimmt los und schaut nach, wer dort unten wohnt. Manche brauchen eure Hilfe!'],
   ende: ['Wieder an Land', 'So viel Leben, das man von oben gar nicht sieht! In 1. Mose 1 segnet Gott die Tiere im Wasser und sieht: Es ist gut.'],
-  alle: 'Jetzt kennt ihr alle acht! Auch Psalm 104 staunt über das große, weite Meer und seine vielen Tiere.',
+  alle: 'Ihr habt alle Aufgaben im Riff geschafft! Auch Psalm 104 staunt über das große, weite Meer und seine vielen Tiere.',
   tiere: {
     wal: ['Wal', 'Manche Wale singen. Ihre Lieder hört man unter Wasser viele Kilometer weit.'],
     hai: ['Hai', 'Sein Skelett besteht nicht aus Knochen, sondern aus Knorpel. Die meisten Haiarten sind für Menschen ungefährlich.'],
@@ -207,15 +219,21 @@ export const RIFF = { titel: 'Im Meer gesehen', knopf: 'Abtauchen', auftauchen: 
     clown: ['Clownfisch', 'Er wohnt in einer Seeanemone. Ihre Arme brennen andere Fische, ihn aber nicht. Dafür verteidigt er sie.'] } };
 
 /* ---------- Der eigene Garten ---------- */
-export const GARTEN = { titel: 'Euer Garten', knopfGaeste: 'Wer zieht ein?', knopfSchauen: 'Anschauen', schauen: 'Euer Garten. Tippt, um weiterzugärtnern.',
-  anfang: [ ['Martina', 'Hier dürft ihr gestalten, wie ihr wollt. Sucht euch unten etwas aus und tippt auf den Boden.'], ['Martina', 'Tiere könnt ihr nicht hinstellen. Aber wenn sie finden, was sie zum Leben brauchen, ziehen sie von allein bei euch ein.'] ],
+export const GARTEN = { titel: 'Euer Garten', benennen: 'Namen geben', knopfGaeste: 'Wer zieht ein?', knopfSchauen: 'Anschauen', schauen: 'Euer Garten. Tippt, um weiterzugärtnern.',
+  anfang: [ ['Martina', 'Hier dürft ihr pflanzen und bauen, wie ihr wollt. Sucht euch unten etwas aus und tippt auf den Boden. Blöcke könnt ihr auch stapeln.'], ['Martina', 'Wilde Tiere ziehen von allein ein, wenn sie finden, was sie zum Leben brauchen. Wer einmal eingezogen ist, den dürft ihr danach auch selbst dazusetzen.'], ['Martina', 'Vieles ist am Anfang noch verschlossen. Sammelt Müll, löst Aufgaben und entdeckt Tiere, dann bekommt ihr immer mehr dazu.'] ],
   laufen: 'Tippt auf den Boden, um dorthin zu laufen.', wegnehmen: 'Tippt an, was ihr wegnehmen wollt.', setzen: n => `${n}: Tippt auf den Boden.`,
-  zahl: (n, g, t, a) => `${n} von ${g} Dingen · ${t} von ${a} Tieren angelockt`,
+  zahl: (n, g, b, bg, t, a) => `${n} von ${g} Dingen · ${b} von ${bg} Blöcken · ${t} von ${a} Tieren angelockt`, drehen: 'Drehen', zu: (n, w) => `${n}: ${w}`, zuViele: 'Mehr Tiere passen hier nicht hin.', zuWeit: 'Dieses Bauwerk ist groß genug. Fangt daneben ein neues an.',
   neu: (n, i, g) => `${n}: neu eingezogen! (${i} von ${g})`, wieder: n => `Wieder da: ${n}`, fort: l => `Weitergezogen: ${l.join(', ')}. Hier fehlt jetzt etwas.`,
   erklaerung: 'Jedes Tier braucht einen Lebensraum. Stellt die Dinge nah beieinander auf. Nehmt ihr etwas weg, zieht das Tier vielleicht weiter.',
   alle: ['Martina', 'Alle zehn sind eingezogen! Ihr habt den Garten bebaut und dabei an die Tiere gedacht. Genau das heißt bewahren.'],
   nein: { wasser: 'Im Wasser hält das nicht. Sucht einen Platz an Land.', steil: 'Hier ist es zu steil.', weg: 'Hier muss der Weg frei bleiben.', ihr: 'Da steht ihr gerade selbst.', voll: 'Hier steht schon etwas.', leer: 'Hier habt ihr nichts hingestellt.', genug: 'Der Garten ist voll. Nehmt erst etwas weg.' },
-  dinge: { blume: ['🌷', 'Blumen'], sonnenblume: ['🌻', 'Sonnenblumen'], busch: ['🌿', 'Beerenbusch'], apfelbaum: ['🍎', 'Apfelbaum'], tanne: ['🌲', 'Tanne'], teich: ['💧', 'Teich'], schilf: ['🌾', 'Schilf'], laub: ['🍂', 'Laubhaufen'], steine: ['🪨', 'Steinhaufen'], hotel: ['🐝', 'Insektenhotel'], nistkasten: ['🏠', 'Nistkasten'], zaun: ['🪵', 'Zaun'], bank: ['🪑', 'Bank'], zelt: ['⛺', 'Zelt'] },
+  dinge: { blume: ['🌷', 'Blumen'], sonnenblume: ['🌻', 'Sonnenblumen'], busch: ['🌿', 'Beerenbusch'], apfelbaum: ['🍎', 'Apfelbaum'], tanne: ['🌲', 'Tanne'], teich: ['💧', 'Teich'], schilf: ['🌾', 'Schilf'], laub: ['🍂', 'Laubhaufen'], steine: ['🪨', 'Steinhaufen'], hotel: ['🐝', 'Insektenhotel'], nistkasten: ['🏠', 'Nistkasten'], zaun: ['🪵', 'Zaun'], bank: ['🪑', 'Bank'], zelt: ['⛺', 'Zelt'], weg: ['🪨', 'Trittstein'], pilze: ['🍄', 'Pilze'], kirschbaum: ['🌸', 'Kirschbaum'], laterne: ['🏮', 'Solarlampe'], brunnen: ['⛲', 'Brunnen'], haus: ['🏡', 'Haus'], windrad: ['🌬️', 'Windrad'], rutsche: ['🛝', 'Rutsche'],
+    holz: ['🟫', 'Holzblock'], stein: ['⬜', 'Steinblock'], stroh: ['🟨', 'Strohballen'], lehm: ['🟧', 'Lehmziegel'], flasche: ['🍾', 'Flaschenziegel'], fenster: ['🪟', 'Fenster'], dach: ['🔺', 'Dach'], wiese: ['🟩', 'Grasblock'],
+    schaf: ['🐑', 'Schaf'], schwein: ['🐖', 'Schwein'], esel: ['🫏', 'Esel'], pferd: ['🐎', 'Pferd'], milchkuh: ['🐄', 'Kuh'], zebra: ['🦓', 'Zebra'], igel: ['🦔', 'Igel'], hase: ['🐇', 'Hase'], frosch: ['🐸', 'Frosch'], eidechse: ['🦎', 'Eidechse'], eichhorn: ['🐿️', 'Eichhörnchen'], reh: ['🦌', 'Reh'] },
+  gruppen: { Pflanzen: ['blume', 'busch', 'tanne', 'sonnenblume', 'apfelbaum', 'pilze', 'schilf', 'kirschbaum'], 'Für Tiere': ['steine', 'laub', 'hotel', 'teich', 'nistkasten'], Blöcke: ['holz', 'dach', 'stroh', 'flasche', 'stein', 'fenster', 'lehm', 'wiese'], Dorf: ['bank', 'weg', 'zaun', 'laterne', 'zelt', 'rutsche', 'brunnen', 'haus', 'windrad'], Tiere: ['schaf', 'schwein', 'esel', 'pferd', 'milchkuh', 'zebra', 'igel', 'hase', 'frosch', 'eidechse', 'eichhorn', 'reh'] },
+  /** Was erst freigeschaltet wird: [Quelle, Anzahl]. Alles andere gibt es von Anfang an. */
+  ab: { sonnenblume: ['orte', 2], apfelbaum: ['orte', 3], pilze: ['tiere', 2], schilf: ['orte', 4], kirschbaum: ['rat', 1], hotel: ['muell', 3], teich: ['orte', 4], nistkasten: ['muell', 10], stroh: ['orte', 2], flasche: ['muell', 5], stein: ['orte', 3], fenster: ['orte', 5], lehm: ['rat', 1], wiese: ['rat', 2], zaun: ['orte', 2], laterne: ['muell', 6], zelt: ['orte', 5], rutsche: ['muell', 14], brunnen: ['rat', 2], haus: ['rat', 3], windrad: ['rat', 4],
+    schaf: ['tiere', 3], schwein: ['tiere', 5], esel: ['tiere', 7], pferd: ['tiere', 9], milchkuh: ['tiere', 11], zebra: ['tiere', 12], igel: ['gast', 'igel'], hase: ['gast', 'hase'], frosch: ['gast', 'frosch'], eidechse: ['gast', 'eidechse'], eichhorn: ['gast', 'eichhorn'], reh: ['gast', 'reh'] },
   /** Name, Bild, was das Tier braucht ([Dinge, Anzahl]), Satz beim Einzug, Tipp */
   gaeste: {
     falter: ['Schmetterlinge', '🦋', [[['blume', 'sonnenblume'], 3]], 'Bei euch blüht es an vielen Stellen. Aus den Blüten saugen Schmetterlinge süßen Nektar.', 'Sie suchen viele Blüten. Eine allein reicht nicht.'],
@@ -235,7 +253,7 @@ export const RUHE = {
   zeilen: ['Der siebte Tag.', 'Heute gibt es nichts zu tun.', '„Und Gott sah, dass es gut war.“', 'Schaut einfach zu.'], antippen: 'Ihr müsst nichts tun.',
   vorsatz: 'Morgen geht es weiter. Was nehmt ihr euch vor?', beginn: 'Ich nehme mir vor, ', hinweis: 'Euer Satz bleibt nur auf diesem Bildschirm. Er wird nicht gespeichert und nicht verschickt.', fertig: 'In den Himmel schreiben', frei: 'Weiter umsehen',
 };
-export const BUCH = { titel: 'Euer Reisebuch', leer: 'Hier sammeln sich eure Merksätze.', offen: 'noch nicht besucht', code: 'Merkwort für ein anderes iPad:', codeHinweis: 'Schreibt es auf. Auf der Startseite könnt ihr damit weiterspielen. Garten, Tiernamen und Labor bleiben auf diesem iPad.', codeFalsch: 'Dieses Merkwort gibt es nicht. Prüft die Buchstaben.' };
+export const BUCH = { titel: 'Euer Reisebuch', leer: 'Hier sammeln sich eure Merksätze.', offen: 'noch nicht besucht', code: 'Merkwort für ein anderes iPad:', codeHinweis: 'Schreibt es auf. Auf der Startseite könnt ihr damit weiterspielen. Garten, Kleidung, Tauchgang, Tiernamen und Labor bleiben auf diesem iPad.', codeFalsch: 'Dieses Merkwort gibt es nicht. Prüft die Buchstaben.' };
 
 /* ---------- Staunlabor ---------- */
 export const LABOR = {
@@ -281,3 +299,14 @@ export const LABOR = {
     Aufräumen: 'Gut! Noch besser ist es, wenn aus Müll wieder etwas Neues wird.', Recycling: 'Aus alten Dingen werden neue. Das spart Rohstoffe.', 'Junger Wald': 'Nur so viel fällen, wie nachwächst: Das nennt man nachhaltig.', 'Frische Luft': 'Wer Rad fährt, macht keine Abgase. Und Bäume verbessern die Luft.', 'Dunkle Nacht': 'Licht aus, Sterne an!', Kompost: 'Aus Resten wird gute Erde. In der Natur gibt es keinen Müll.', Brotdose: 'Eine Dose hält viele Jahre. Eine Folie nur bis zur Pause.', Flicken: 'Zusammen reparieren macht Spaß und spart Wolle, Wasser und Geld.', Sonnenstrom: 'Die Sonne schickt keine Rechnung.', Bus: 'Ein Bus ersetzt viele Autos.' },
   weg: { glaube: 'So erzählt es 1. Mose 2: Gott formt den Menschen aus Erde und haucht ihm Atem ein. Jeder Mensch ist gewollt.', forschung: 'So erklärt es die Forschung: Der Homo sapiens entwickelte sich vor etwa 300 000 Jahren aus frühen Vorfahren.', noch: 'Es gibt noch einen zweiten Weg zum Menschen. Findet ihr ihn?' },
 };
+
+/* ---------- Kleiderkiste: Name, Bild oder Farbe, Bedingung, ganzer Name, Satz ---------- */
+export const KISTE = { knopf: 'Kleiderkiste', neu: 'Neu freigeschaltet!', ansehen: 'Ansehen', anlocken: 'erst im Garten anlocken', stand: (n, g) => `${n} von ${g} Dingen freigeschaltet. Sammelt Müll, löst Aufgaben und entdeckt Tiere, dann kommt mehr dazu.`,
+  quellen: { muell: ['Müllteil', 'Müllteile'], orte: ['Ort', 'Orte'], rat: ['gelöstes Problem', 'gelöste Probleme'], tiere: ['entdecktes Tier', 'entdeckte Tiere'], gaeste: ['Gast im Garten', 'Gäste im Garten'], tauchen: ['Tauchaufgabe', 'Tauchaufgaben'] },
+  faecher: {
+    jacke: { titel: 'Jacke', art: 'Jacke', dinge: { eigen: ['Meine', '👕'], rot: ['Mohnrot', '#cf4437'], orange: ['Orange', '#e8792e', ['muell', 2]], blau: ['Flussblau', '#3a7fc4', ['orte', 1]], lila: ['Glockenlila', '#7f5ab8', ['tiere', 2]], gelb: ['Sonnengelb', '#efbd35', ['orte', 4]], gruen: ['Waldgrün', '#4a9a54', ['rat', 1]], koralle: ['Korallenrosa', '#ef7f86', ['tauchen', 1]], regenbogen: ['Regenbogen', 'linear-gradient(#e0503c,#f0b429,#4a9a54,#3a7fc4,#7f5ab8)', ['muell', 24]] } },
+    rucksack: { titel: 'Rucksack', art: 'Rucksack', dinge: { eigen: ['Meiner', '🎒'], flaschen: ['Flaschen', '🍼', ['muell', 4], 'Flaschen-Rucksack', 'Aus alten Plastikflaschen kann man Fäden machen. Daraus näht man Taschen und Jacken.'], segel: ['Segeltuch', '⛵', ['muell', 12], 'Segel-Rucksack', 'Aus einem alten Segel genäht. Was schon da ist, muss man nicht neu herstellen.'], korb: ['Obstkorb', '🧺', ['orte', 5], 'Korb-Rucksack', 'Aus Weidenzweigen geflochten. Weiden wachsen schnell nach.'], pflanze: ['Blumentopf', '🪴', ['rat', 2], 'Blumentopf-Rucksack', 'Hier wächst unterwegs etwas mit.'], biene: ['Biene', '🐝', ['gaeste', 2], 'Bienen-Rucksack', 'Als Dank von den Gästen in eurem Garten.'] } },
+    hut: { titel: 'Kopf', art: 'Kopfschmuck', dinge: { ohne: ['Ohne', '🙂'], strohhut: ['Strohhut', '👒', ['orte', 2], 'Strohhut'], taucher: ['Taucherbrille', '🤿', ['tauchen', 3], 'Taucherbrille'], forscher: ['Forscherhut', '🔎', ['tiere', 8], 'Forscherhut', 'Für alle, die genau hinschauen.'], kranz: ['Blumenkranz', '🌼', ['muell', 16], 'Blumenkranz', 'Die Kinder im Dorf haben ihn für euch geflochten.'], kappe: ['Jeanskappe', '🧢', ['muell', 20], 'Jeanskappe', 'Aus einer alten Hose genäht.'], blaetter: ['Blätterkrone', '🍁', ['rat', 5], 'Blätterkrone'] } },
+    frisur: { titel: 'Frisur', art: 'Frisur', dinge: { kurz: ['Kurz', '💇'], hoch: ['Strubbel', '💇'], lang: ['Lang', '💇'], zoepfe: ['Zöpfe', '💇'], scheitel: ['Scheitel', '💇', ['orte', 1]], dutt: ['Dutt', '💇', ['orte', 3]], schwanz: ['Pferdeschwanz', '💇', ['tiere', 4]] } },
+    haar: { titel: 'Haarfarbe', art: 'Haarfarbe', dinge: { braun: ['Braun', '#8a4a26'], schwarz: ['Schwarz', '#2f241f'], blond: ['Blond', '#e3b04a'], rot: ['Rot', '#c4562a'], hell: ['Hellbraun', '#c98a52'], blatt: ['Blattgrün', '#4f9a4a', ['muell', 9]], meer: ['Meerblau', '#2f8fc4', ['tiere', 5]], rosa: ['Blütenrosa', '#e27aa8', ['rat', 4]] } },
+    tier: { titel: 'Begleiter', art: 'Begleiter', dinge: { keiner: ['Niemand', '🚶'], fuchs: ['Fuchs', '🦊', ['muell', 8], 'Der Fuchs begleitet euch', 'Er hat euch beim Müllsammeln beobachtet und läuft jetzt mit.'], hase: ['Hase', '🐇', ['tiere', 6], 'Der Hase begleitet euch'], schaf: ['Schaf', '🐑', ['rat', 3], 'Das Schaf begleitet euch'], ente: ['Entenfamilie', '🦆', ['gaeste', 3], 'Die Entenfamilie begleitet euch'], reh: ['Reh', '🦌', ['gaeste', 6], 'Das Reh begleitet euch'] } } } };

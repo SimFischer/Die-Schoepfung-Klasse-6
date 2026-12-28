@@ -26,9 +26,9 @@ const planen = (K, p) => new Promise(r => {
   const { el, knopf } = K, da = K.mischen(moeglich(p, K.stand.z)), an = new Set(), w = el('div', 'wahl zwei'), ok = knopf(RAT.knopf, () => r(an), 'haupt'); ok.disabled = true;
   const l = da.map(k => { const [t, s] = RAT[p].plaene[k], b = knopf(t, () => { an.has(k) ? an.delete(k) : an.size < 2 && an.add(k); da.forEach((x, i) => { l[i].setAttribute('aria-pressed', an.has(x)); l[i].disabled = an.size === 2 && !an.has(x); }); ok.disabled = !an.size; }); b.append(el('small', '', s)); b.setAttribute('aria-pressed', false); return b; }); w.append(...l); K.zeige('', el('h2', '', RAT.frage), el('p', 'klein', RAT.regel), w, K.reihe(ok)); });
 export async function rat(K, p) {
-  K.sperren(); const { kam, leute, stand, el } = K, R0 = RAT[p], [rx, rz] = ORT.rat, platz = i => { const w = i / 7 * 2 * Math.PI + .3; return [rx + Math.sin(w) * 1.6, rz + Math.cos(w) * 1.6]; };
+  K.sperren(); const { kam, leute, stand, el } = K, R0 = RAT[p], [rx, rz] = ORT.rat, platz = i => { const w = i / 7 * 2 * Math.PI + .3; return [rx + Math.sin(w) * 1.12, rz + Math.cos(w) * 1.12]; };
   RUNDE[p].forEach((k, i) => K.hinstellen(leute[k], ...platz(i + 1), rx, rz)); K.hinstellen(K.ich, ...platz(0), rx, rz);
-  const blick = () => { const w = 2.6 + Math.sin(K.uhr * .1) * .25, d = richtung(rx, rz); return { p: K.auf(richtung(rx + Math.sin(w) * 5.4, rz + Math.cos(w) * 5.4), 4.3), l: K.auf(d, -1.1), o: d, fov: 50, k: 4 }; }; kam.fest = blick; kam.neu = true;
+  const blick = () => { const w = 2.6 + Math.sin(K.uhr * .1) * .25, d = richtung(rx, rz); return { p: K.auf(richtung(rx + Math.sin(w) * 3.7, rz + Math.cos(w) * 3.7), 4.7), l: K.auf(d, -1.1), o: d, fov: 50, k: 4 }; }; kam.fest = blick; kam.neu = true;
   const i = await new Promise(r => { const w = el('div', 'wahl'); R0.grund.wahl.forEach(([t], i) => w.append(K.knopf(t, () => r(i)))); K.zeige('', el('h2', '', R0.grund.frage), el('p', 'klein', 'Hier gibt es keine falsche Antwort. Sprecht darüber und wählt aus.'), w); }); await K.sage('Der Erde-Rat', R0.grund.wahl[i][1]);
   for (;;) {
     kam.fest = blick; const plan = await planen(K, p); const [text, gut] = anwenden(p, stand.z, plan); await K.jahr(RAT.nachher, K.aussehen); K.sichern();

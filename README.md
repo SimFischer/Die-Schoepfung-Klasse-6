@@ -4,7 +4,7 @@
 
 3D-Lernspiel zum Abschluss der Einheit Schöpfung, Religion Klasse 6. Gedacht für zwei Kinder an einem iPad im Querformat.
 
-**Für Lehrkräfte** (Überblick, Klassen-Link, Lösungen): https://simfischer.github.io/Die-Schoepfung-Klasse-6/lehrkraft.html
+**Für Lehrkräfte** (Überblick, Klassen-Link, Lösungen, nur mit Code): https://simfischer.github.io/Die-Schoepfung-Klasse-6/lehrkraft.html
 
 **Enthalten:**
 - Vorspann: die sieben Tage aus 1. Mose 1, vom schwarzen Bildschirm bis zum fertigen Planeten
@@ -12,8 +12,11 @@
 - Erde-Rat mit sechs Problemen: Fluss, Wiese, Wald, Schulweg, Müllberg, helle Nacht. Drei gehören zum Spiel, die übrigen sind freiwillig. Nach jeder Entscheidung sieht man, was ein Jahr später daraus geworden ist.
 - Finale „Der siebte Tag“
 - Extras: Müll sammeln, zwölf Tiere entdecken und benennen (1. Mose 2), Staunlabor (Kombinierspiel mit 123 Dingen, fünf Reisen, Staunfragen und eigenen Erfindungen), Reisebuch mit Merkwort
-- Euer Garten: den Planeten selbst bepflanzen und bebauen. Tiere lassen sich nicht hinstellen, sie ziehen ein, wenn ihr Lebensraum stimmt.
-- Tauchgang am Steg im Süden: acht Meerestiere kennenlernen, passend zum fünften Tag
+- Euer Garten: den Planeten selbst bepflanzen und mit stapelbaren Blöcken bebauen. Wilde Tiere ziehen ein, wenn ihr Lebensraum stimmt, und lassen sich danach auch selbst hinsetzen.
+- Freischalten: Gesammelter Müll, besuchte Orte, gelöste Probleme und entdeckte Tiere bringen neue Kleidung, Begleiter und Bauteile. Die Bedingungen stehen in `inhalte.js` (`KISTE` und `GARTEN.ab`).
+- Steuerung für das quer liegende iPad: links ein Steuerpad zum Laufen und Schwimmen, rechts mit dem Daumen umsehen. Antippen geht weiterhin.
+- Tutorial zum Mitmachen: laufen, umsehen, Müll sammeln, erste Aufgabe finden
+- Tauchgang am Steg im Süden: selbst durchs Riff schwimmen, acht Meerestiere finden, Plastik bergen, eine Schildkröte befreien und mit Delfinen schwimmen, passend zum fünften Tag
 
 Auf dem iPad in Safari über „Teilen“ und „Zum Home-Bildschirm“ als App ablegen. Nach dem ersten Laden läuft das Spiel auch ohne Internet. Das Spiel hat keinen Ton.
 

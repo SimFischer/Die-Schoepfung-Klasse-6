@@ -13,6 +13,7 @@
 - Finale „Der siebte Tag“
 - Extras: Müll sammeln, zwölf Tiere entdecken und benennen (1. Mose 2), Staunlabor (Kombinierspiel mit 123 Dingen, fünf Reisen, Staunfragen und eigenen Erfindungen), Reisebuch mit Merkwort
 - Euer Garten: den Planeten selbst bepflanzen und bebauen. Tiere lassen sich nicht hinstellen, sie ziehen ein, wenn ihr Lebensraum stimmt.
+- Tauchgang am Steg im Süden: acht Meerestiere kennenlernen, passend zum fünften Tag
 
 Auf dem iPad in Safari über „Teilen“ und „Zum Home-Bildschirm“ als App ablegen. Nach dem ersten Laden läuft das Spiel auch ohne Internet. Das Spiel hat keinen Ton.
 
@@ -22,8 +23,8 @@ Doppelklick auf `start.cmd`, der Browser öffnet sich. Das schwarze Fenster offe
 ## Zusätze zur Adresse
 | Zusatz | Wirkung |
 |---|---|
-| `?ohne=garten,wiese` | lässt Teile weg: `prolog`, `fernrohr`, `zeitweg`, `garten`, `theater`, `spiegel`, `fluss`, `wiese`, `wald`, `schulweg`, `muellberg`, `nacht`, `labor`, `gestalten` |
-| `?start=wald` | springt direkt zu einem Teil, zusätzlich `staunen`, `ruhe`, `frei`, `labor`, `gestalten` |
+| `?ohne=garten,wiese` | lässt Teile weg: `prolog`, `fernrohr`, `zeitweg`, `garten`, `theater`, `spiegel`, `fluss`, `wiese`, `wald`, `schulweg`, `muellberg`, `nacht`, `labor`, `gestalten`, `riff` |
+| `?start=wald` | springt direkt zu einem Teil, zusätzlich `staunen`, `ruhe`, `frei`, `labor`, `gestalten`, `riff` |
 | `?leistung` | zeigt die Bilder pro Sekunde |
 
 Mit `?start` bleibt der gespeicherte Spielstand unberührt.
@@ -38,7 +39,7 @@ Keine Anmeldung, kein Tracking, keine fremden Server. Nur der Spielstand liegt i
 | Was | Von | Lizenz |
 |---|---|---|
 | Menschen (Mini Characters) | Kenney (www.kenney.nl) | CC0 1.0 |
-| Tiere (Ultimate Animated Animals) | Quaternius | CC0 1.0 |
+| Tiere (Ultimate Animated Animals, Farm Animals, Animated Fish Pack) | Quaternius | CC0 1.0 |
 | three.js | three.js-Autoren | MIT, siehe `vendor/LICENSE-three.txt` |
 
 Die Modelldateien stammen aus dem Repository „M-rchenland“. Planet, Häuser und Pflanzen entstehen im Code.

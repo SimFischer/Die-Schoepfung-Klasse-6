@@ -191,6 +191,21 @@ export const TIERE = { taufe: 'Wie soll das Tier heißen?', platz: 'Name', hinwe
     wal: ['Wal', 'In 1. Mose 1 erschafft Gott am fünften Tag auch die großen Meerestiere. Der Blauwal ist das größte Tier, das wir kennen.'] },
   alle: ['Opa Karl', 'Ihr habt alle zwölf gefunden! In Psalm 104 staunt auch jemand über die vielen Tiere und dankt Gott dafür.'] };
 
+/* ---------- Der Tauchgang ---------- */
+export const RIFF = { titel: 'Im Meer gesehen', knopf: 'Abtauchen', auftauchen: 'Auftauchen', auftrag: 'Tippt auf die Tiere, die vorbeischwimmen.', zahl: (n, g) => `${n} von ${g} Meerestieren kennengelernt`,
+  anfang: ['Der fünfte Tag', 'In 1. Mose 1 sagt Gott: Im Wasser soll es von Leben wimmeln. Holt tief Luft und schaut nach, wer dort unten wohnt!'],
+  ende: ['Wieder an Land', 'So viel Leben, das man von oben gar nicht sieht! In 1. Mose 1 segnet Gott die Tiere im Wasser und sieht: Es ist gut.'],
+  alle: 'Jetzt kennt ihr alle acht! Auch Psalm 104 staunt über das große, weite Meer und seine vielen Tiere.',
+  tiere: {
+    wal: ['Wal', 'Manche Wale singen. Ihre Lieder hört man unter Wasser viele Kilometer weit.'],
+    hai: ['Hai', 'Sein Skelett besteht nicht aus Knochen, sondern aus Knorpel. Die meisten Haiarten sind für Menschen ungefährlich.'],
+    manta: ['Manta', 'Er ist riesig, frisst aber winziges Plankton. Beim Schwimmen sieht es aus, als würde er fliegen.'],
+    delfin: ['Delfin', 'Jeder Delfin hat einen eigenen Pfiff, fast wie einen Namen. Damit rufen sie einander.'],
+    schildkroete: ['Meeresschildkröte', 'Sie legt ihre Eier am Strand ab. Viele kehren dafür dorthin zurück, wo sie selbst geschlüpft sind.'],
+    lachs: ['Lachs', 'Lachse wandern aus dem Meer zurück in den Fluss, in dem sie geschlüpft sind. Dort legen sie ihre Eier ab.'],
+    doktor: ['Doktorfisch', 'Er knabbert Algen ab. So bekommen die Korallen genug Licht und Platz.'],
+    clown: ['Clownfisch', 'Er wohnt in einer Seeanemone. Ihre Arme brennen andere Fische, ihn aber nicht. Dafür verteidigt er sie.'] } };
+
 /* ---------- Der eigene Garten ---------- */
 export const GARTEN = { titel: 'Euer Garten', knopfGaeste: 'Wer zieht ein?', knopfSchauen: 'Anschauen', schauen: 'Euer Garten. Tippt, um weiterzugärtnern.',
   anfang: [ ['Martina', 'Hier dürft ihr gestalten, wie ihr wollt. Sucht euch unten etwas aus und tippt auf den Boden.'], ['Martina', 'Tiere könnt ihr nicht hinstellen. Aber wenn sie finden, was sie zum Leben brauchen, ziehen sie von allein bei euch ein.'] ],

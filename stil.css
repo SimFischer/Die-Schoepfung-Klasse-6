@@ -79,3 +79,4 @@ input{font:700 26px ui-monospace,Consolas,monospace;letter-spacing:.15em;text-tr
 .taufe{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:650;margin-bottom:10px}input.namensfeld{font:600 20px/1.3 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none;width:240px}input.namensfeld.lang{width:min(560px,100%)}.frage{font-weight:650}
 .wahl.vier{grid-template-columns:repeat(4,1fr);margin:0 0 12px}.wahl.vier button{text-align:center}
 @media(max-width:640px){.wahl.vier{grid-template-columns:1fr 1fr}}
+#tafel.riff{padding:12px 20px}#tafel.riff p{min-height:56px;margin-bottom:0}#tafel.riff .reihe{margin-top:4px}

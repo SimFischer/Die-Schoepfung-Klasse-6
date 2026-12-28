@@ -25,7 +25,7 @@ const BAU = {
   zelt: [.8, .65, v => { const f = ['#d8573c', '#3f7f9a', '#e8b52e'][v % 3]; return [teil(kegel(.95, 1.5, 8), f, [0, .7, 0]), teil(kegel(.4, 1, 4), '#4a3428', [0, .42, .5], [-.38, PI / 4, 0], [1, 1, .5]), teil(rund(.02, .02, .4, 5), '#6b4a30', [0, 1.55, 0]), teil(kasten(.26, .15, .02), '#fffaf0', [.13, 1.66, 0])]; }],
 };
 /** Hier muss der Weg frei bleiben: [Ort, Umkreis] */
-const FREI = { fernrohr: 2.4, rat: 3.4, bank: 3, bruecke: 2.6, theater: 3, schule: 5.6, labor: 2.8, see: 1.6, start: 1, imkerei: 1.6 };
+const FREI = { fernrohr: 2.4, rat: 3.4, bank: 3, bruecke: 2.6, theater: 3, schule: 5.6, labor: 2.8, see: 1.6, start: 1, steg: 2, imkerei: 1.6 };
 
 export function garten(K, steht) {
   const gruppe = new T.Group(), da = []; K.welt.gebaut.add(gruppe); let an = null, gaeste = [], offen = false;
@@ -33,7 +33,7 @@ export function garten(K, steht) {
   const hin = ([art, x, z, v]) => { const [, h, bau] = BAU[art], m = netz(bau(v)); stellen(m, x, z, v * .7, -.02); gruppe.add(m); const d = richtung(x, z), o = { art, d, m }; if (h) hindernisse.push(o.h = { d, r: h }); da.push(o); return o; };
   const fort = o => { gruppe.remove(o.m); o.m.geometry.dispose(); if (o.h) hindernisse.splice(hindernisse.indexOf(o.h), 1); K.stand.garten.splice(da.indexOf(o), 1); da.splice(da.indexOf(o), 1); };
   const passt = (d, art) => { if (land(d) < .16 || deck(d) > 0) return G.nein.wasser; if (!begehbar(d)) return G.nein.steil; const [x, z] = karte(d), r = BAU[art][0];
-    if (Object.entries(FREI).some(([k, w]) => Math.hypot(ORT[k][0] - x, ORT[k][1] - z) < w + r * .5) || x < -12.6 && x > -26 && Math.abs(z) < 1.2 + r || steht().some(p => Math.hypot(p[0] - x, p[1] - z) < .9 + r)) return G.nein.weg;
+    if (Object.entries(FREI).some(([k, w]) => Math.hypot((ORT[k] ?? [-3.4, 17.6])[0] - x, (ORT[k] ?? [-3.4, 17.6])[1] - z) < w + r * .5) || x < -12.6 && x > -26 && Math.abs(z) < 1.2 + r || steht().some(p => Math.hypot(p[0] - x, p[1] - z) < .9 + r)) return G.nein.weg;
     if (abstand(d, K.ich.d) < r + .35) return G.nein.ihr; if (da.some(o => abstand(o.d, d) < (r + BAU[o.art][0]) * .8) || hindernisse.some(o => !o.f && !o.weg && abstand(o.d, d) < o.r + r * .7)) return G.nein.voll; return ''; };
   /** Wer findet hier, was er braucht? Alles muss nah beieinander sein. */
   const zuhause = braucht => { for (const o of da) { const um = da.filter(p => abstand(p.d, o.d) < NAH); if (braucht.every(([arten, n]) => um.filter(p => arten.includes(p.art)).length >= n) && braucht[0][0].includes(o.art)) return o; } return null; };

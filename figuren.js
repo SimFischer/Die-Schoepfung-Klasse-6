@@ -1,10 +1,10 @@
 /* Menschen (Kenney, Mini Characters) und Tiere (Quaternius), beide CC0. */
 import * as T from './vendor/three.js';
 import { teil, eins, kasten, rund } from './welt.js';
-let menschen, tiere;
+let menschen, tiere, mehr;
 export async function modelleLaden() {
   const l = new T.GLTFLoader();
-  [menschen, tiere] = await Promise.all([l.loadAsync('modelle/menschen.glb'), l.loadAsync('modelle/tiere.glb')]);
+  [menschen, tiere, mehr] = await Promise.all([l.loadAsync('modelle/menschen.glb'), l.loadAsync('modelle/tiere.glb'), l.loadAsync('modelle/mehrtiere.glb')]);
 }
 const stoff = new T.MeshLambertMaterial({ vertexColors: true });
 const KNOCHEN = ['root', 'leg-left', 'leg-right', 'torso', 'arm-left', 'arm-right', 'head'], TEIL = ['sitz', 'bein', 'bein', 'rumpf', 'arm', 'arm', 'kopf'];
@@ -86,10 +86,13 @@ export class Mensch extends Wesen {
 /** Setzt etwas auf den Kopf. Maße: Scheitel etwa bei 2,15. */
 export function aufsetzen(m, ding) { const g = new T.Group(), h = new T.Group(); g.applyMatrix4(m.kopfUmkehr); h.scale.set(.46, .36, .46); h.position.y = -.09; h.add(ding); g.add(h); m.kopf.add(g); return g; }
 const TIERMASS = { kuh: .26, reh: .22, hirsch: .27, fuchs: .19, esel: .27, pferd: .29, wolf: .21 };
+/** Höhe der Tiere aus mehrtiere.glb. Sie sind dort schon in Spielgröße. */
+const MEHR = { milchkuh: 1.07, schaf: .77, schwein: .59, zebra: 1.34, delfin: .56, lachs: .18, doktor: .37, clown: .23, manta: .22, hai: .92, wal: 1.41 }, geteilt = {};
 export class Tier extends Wesen {
   ruhig = 'Idle'; geh = 'Walk';
   constructor(art) {
-    super(); const k = T.klon(tiere.scene.getObjectByName(art)); let m; k.traverse(o => { if (o.isSkinnedMesh) m = o; });
+    super(); if (MEHR[art]) { const k = T.klon(mehr.scene.getObjectByName(art)); k.traverse(o => { if (!o.isSkinnedMesh) return; o.geometry = geteilt[art] ??= (() => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.computeVertexNormals(); return g; })(); o.material = stoff; o.castShadow = true; o.frustumCulled = false; }); this.add(k); this.hoehe = MEHR[art]; const c = mehr.animations.filter(c => c.name.startsWith(art + ':')).map(c => [c.name.split(':')[1], c]); if (c.some(([n]) => n === 'Swim')) this.ruhig = this.geh = 'Swim'; this.bewegen(c, k); return; }
+    const k = T.klon(tiere.scene.getObjectByName(art)); let m; k.traverse(o => { if (o.isSkinnedMesh) m = o; });
     let d = m.userData.teile ? m.userData : m.geometry.userData; const a = m.geometry.attributes, C = [];
     for (let i = 0; i < a.position.count; i++) C.push(...d.farben[a._teil.getX(i)].map(v => Math.min(1, v * 1.55)));
     m.geometry = m.geometry.clone(); m.geometry.setAttribute('color', new T.Float32BufferAttribute(C, 3)); m.material = stoff; m.castShadow = true; m.frustumCulled = false;

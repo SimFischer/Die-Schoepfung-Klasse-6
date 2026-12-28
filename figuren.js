@@ -85,7 +85,7 @@ export class Mensch extends Wesen {
 }
 /** Setzt etwas auf den Kopf. Maße: Scheitel etwa bei 2,15. */
 export function aufsetzen(m, ding) { const g = new T.Group(), h = new T.Group(); g.applyMatrix4(m.kopfUmkehr); h.scale.set(.46, .36, .46); h.position.y = -.09; h.add(ding); g.add(h); m.kopf.add(g); return g; }
-const TIERMASS = { kuh: .26, reh: .22, hirsch: .27, fuchs: .19, esel: .27 };
+const TIERMASS = { kuh: .26, reh: .22, hirsch: .27, fuchs: .19, esel: .27, pferd: .29, wolf: .21 };
 export class Tier extends Wesen {
   ruhig = 'Idle'; geh = 'Walk';
   constructor(art) {

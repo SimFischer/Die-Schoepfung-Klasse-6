@@ -11,7 +11,8 @@
 - fünf Orte: Fernrohr (Wie und Warum), Zeitweg, Garten (1. Mose 2), Theater (Babylon), Spiegelsee (Ebenbild)
 - Erde-Rat mit sechs Problemen: Fluss, Wiese, Wald, Schulweg, Müllberg, helle Nacht. Drei gehören zum Spiel, die übrigen sind freiwillig. Nach jeder Entscheidung sieht man, was ein Jahr später daraus geworden ist.
 - Finale „Der siebte Tag“
-- Extras: Müll sammeln, sechs kleine Tiere entdecken, Staunlabor (Kombinierspiel mit 112 Dingen, fünf Reisen und Staunfragen zur Wiederholung), Reisebuch mit Merkwort
+- Extras: Müll sammeln, zwölf Tiere entdecken und benennen (1. Mose 2), Staunlabor (Kombinierspiel mit 123 Dingen, fünf Reisen, Staunfragen und eigenen Erfindungen), Reisebuch mit Merkwort
+- Euer Garten: den Planeten selbst bepflanzen und bebauen. Tiere lassen sich nicht hinstellen, sie ziehen ein, wenn ihr Lebensraum stimmt.
 
 Auf dem iPad in Safari über „Teilen“ und „Zum Home-Bildschirm“ als App ablegen. Nach dem ersten Laden läuft das Spiel auch ohne Internet. Das Spiel hat keinen Ton.
 
@@ -21,8 +22,8 @@ Doppelklick auf `start.cmd`, der Browser öffnet sich. Das schwarze Fenster offe
 ## Zusätze zur Adresse
 | Zusatz | Wirkung |
 |---|---|
-| `?ohne=garten,wiese` | lässt Teile weg: `prolog`, `fernrohr`, `zeitweg`, `garten`, `theater`, `spiegel`, `fluss`, `wiese`, `wald`, `schulweg`, `muellberg`, `nacht`, `labor` |
-| `?start=wald` | springt direkt zu einem Teil, zusätzlich `staunen`, `ruhe`, `frei` |
+| `?ohne=garten,wiese` | lässt Teile weg: `prolog`, `fernrohr`, `zeitweg`, `garten`, `theater`, `spiegel`, `fluss`, `wiese`, `wald`, `schulweg`, `muellberg`, `nacht`, `labor`, `gestalten` |
+| `?start=wald` | springt direkt zu einem Teil, zusätzlich `staunen`, `ruhe`, `frei`, `labor`, `gestalten` |
 | `?leistung` | zeigt die Bilder pro Sekunde |
 
 Mit `?start` bleibt der gespeicherte Spielstand unberührt.
@@ -31,7 +32,7 @@ Mit `?start` bleibt der gespeicherte Spielstand unberührt.
 Fast alle Texte und Lösungen stehen in `inhalte.js`. Die Seite für Lehrkräfte übernimmt Änderungen von selbst.
 
 ## Daten
-Keine Anmeldung, kein Tracking, keine fremden Server. Nur der Spielstand liegt im Browser. Der Satz „Ich nehme mir vor, …“ wird nicht gespeichert.
+Keine Anmeldung, kein Tracking, keine fremden Server. Nur der Spielstand liegt im Browser. Dazu gehören auch der Garten, Tiernamen und Erfindungen. Der Satz „Ich nehme mir vor, …“ wird nicht gespeichert.
 
 ## Quellen
 | Was | Von | Lizenz |

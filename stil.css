@@ -71,3 +71,11 @@ input{font:700 26px ui-monospace,Consolas,monospace;letter-spacing:.15em;text-tr
 @keyframes prallt{40%{transform:translateX(16px)}70%{transform:translateX(-5px)}}@keyframes prallt2{40%{transform:translateX(-16px)}70%{transform:translateX(5px)}}
 .labor .erforscht{background:#f6f1e6;color:#5d666e}.labor .erforscht .zeichen{opacity:.55}.labor .neu{animation:neu .5s .3s both}@keyframes neu{50%{transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.mix *,.labor .neu{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* Garten, Tiernamen, Erfindungen */
+#garten{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(1080px,calc(100vw - 24px));background:var(--papier);border-radius:18px;padding:10px 12px;box-shadow:0 10px 40px #0b1c2c55}
+#garten .dinge{display:flex;gap:8px;overflow-x:auto;padding:3px;touch-action:pan-x;overscroll-behavior:contain}#garten .dinge button{flex:none;width:104px;padding:5px 4px;font-size:14px;line-height:1.2}#garten .zeichen{display:block;font-size:28px;line-height:1.2}
+#garten button[aria-pressed=true]{background:#e2f1e6;border-color:var(--gruen)}#garten .reihe{margin-top:8px;justify-content:flex-end}
+.taufe{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:650;margin-bottom:10px}input.namensfeld{font:600 20px/1.3 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none;width:240px}input.namensfeld.lang{width:min(560px,100%)}.frage{font-weight:650}
+.wahl.vier{grid-template-columns:repeat(4,1fr);margin:0 0 12px}.wahl.vier button{text-align:center}
+@media(max-width:640px){.wahl.vier{grid-template-columns:1fr 1fr}}

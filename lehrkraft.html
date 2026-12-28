@@ -12,7 +12,7 @@ details{background:#fff;border:1px solid #d3dcd7;border-radius:8px;padding:10px 
 <body><main>
 <h1>Die Schöpfung: für Lehrkräfte</h1>
 <p><a href="./">Zum Spiel</a></p>
-<p>Die Kinder spielen am besten zu zweit an einem Gerät. Der Spielstand bleibt im Browser des Geräts. Mit dem fünfstelligen Merkwort aus dem Reisebuch geht es auch an einem anderen Gerät weiter. Das Spiel sammelt keine Daten und braucht keine Anmeldung.</p>
+<p>Die Kinder spielen am besten zu zweit an einem Gerät. Der Spielstand bleibt im Browser des Geräts. Mit dem fünfstelligen Merkwort aus dem Reisebuch geht es auch an einem anderen Gerät weiter. Der eigene Garten, Tiernamen und das Labor bleiben dabei auf dem alten Gerät. Das Spiel sammelt keine Daten und braucht keine Anmeldung.</p>
 <h2>Aufbau</h2>
 <table id="aufbau"></table>
 <p>Beim Erde-Rat ist das erste Problem vorgegeben. Danach suchen sich die Kinder das nächste selbst aus. Nach drei gelösten Problemen kommt der siebte Tag, die übrigen sind freiwillig. Nach jedem Problem wählen die Kinder eine Mission für ihren eigenen Alltag.</p>
@@ -29,10 +29,10 @@ details{background:#fff;border:1px solid #d3dcd7;border-radius:8px;padding:10px 
 <p>Figuren: Mini Characters (Kenney, www.kenney.nl), Tiere: Quaternius, beide CC0. 3D-Technik: three.js (MIT). Texte aus der Bibel sind für Klasse 6 frei nacherzählt.</p>
 </main>
 <script type="module">
-import { STATIONEN, RAT, PROLOG, LABOR } from './inhalte.js';
+import { STATIONEN, RAT, PROLOG, LABOR, GARTEN } from './inhalte.js';
 const $ = i => document.getElementById(i), el = (n, t, ...k) => { const e = document.createElement(n); if (t != null) e.textContent = t; e.append(...k); return e; };
 const RAETE = { fluss: 'Erde-Rat: Müll im Fluss', wiese: 'Erde-Rat: Die stille Wiese', wald: 'Erde-Rat: Der kahle Wald', schulweg: 'Erde-Rat: Der laute Schulweg', muellberg: 'Erde-Rat: Der Müllberg', nacht: 'Erde-Rat: Die viel zu helle Nacht' };
-const WAS = { prolog: ['Vorspann: Die sieben Tage', '1. Mose 1: Die Kinder bringen die Tage in die richtige Reihenfolge und sehen die Welt entstehen.'], fernrohr: ['Fernrohr', 'Wie-Fragen und Warum-Fragen unterscheiden'], zeitweg: ['Zeitweg', 'Vom Urknall bis zum Menschen, in Metern ablaufen'], garten: ['Garten', '1. Mose 2 ordnen und mit 1. Mose 1 vergleichen'], theater: ['Theater', '1. Mose 1 als Antwort auf den Glauben in Babylon'], spiegel: ['Spiegelsee', 'Der Mensch als Ebenbild Gottes'], fluss: ['', 'Interessen anhören, begründen, entscheiden, Folgen nach einem Jahr sehen'], wiese: ['', 'Dasselbe mit Bienen und Blüten'], wald: ['', 'Dasselbe mit dem Wald, mit Blick 20 Jahre voraus'], schulweg: ['', 'Zu Fuß, mit dem Rad oder mit dem Auto zur Schule'], muellberg: ['', 'Verpackungen und weggeworfene Pausenbrote'], nacht: ['', 'Strom sparen, Licht aus, Sterne sehen'], ruhe: ['Der siebte Tag', 'Ruhe und ein eigener Vorsatz'], labor: ['Staunlabor (Extra)', 'Kombinierspiel mit fünf Reisen: von Licht, Wasser, Erde und Luft bis zum Menschen, der bebaut und bewahrt'] };
+const WAS = { prolog: ['Vorspann: Die sieben Tage', '1. Mose 1: Die Kinder bringen die Tage in die richtige Reihenfolge und sehen die Welt entstehen.'], fernrohr: ['Fernrohr', 'Wie-Fragen und Warum-Fragen unterscheiden'], zeitweg: ['Zeitweg', 'Vom Urknall bis zum Menschen, in Metern ablaufen'], garten: ['Garten', '1. Mose 2 ordnen und mit 1. Mose 1 vergleichen'], theater: ['Theater', '1. Mose 1 als Antwort auf den Glauben in Babylon'], spiegel: ['Spiegelsee', 'Der Mensch als Ebenbild Gottes'], fluss: ['', 'Interessen anhören, begründen, entscheiden, Folgen nach einem Jahr sehen'], wiese: ['', 'Dasselbe mit Bienen und Blüten'], wald: ['', 'Dasselbe mit dem Wald, mit Blick 20 Jahre voraus'], schulweg: ['', 'Zu Fuß, mit dem Rad oder mit dem Auto zur Schule'], muellberg: ['', 'Verpackungen und weggeworfene Pausenbrote'], nacht: ['', 'Strom sparen, Licht aus, Sterne sehen'], ruhe: ['Der siebte Tag', 'Ruhe und ein eigener Vorsatz'], labor: ['Staunlabor (Extra)', 'Kombinierspiel mit fünf Reisen: von Licht, Wasser, Erde und Luft bis zum Menschen, der bebaut und bewahrt. Am Ende erfinden die Kinder selbst etwas und überlegen, wem es guttut.'], gestalten: ['Euer Garten (Extra)', 'Den Planeten frei bepflanzen und bebauen. Tiere ziehen ein, wenn ihr Lebensraum stimmt. Möglich, sobald die Station Garten geschafft ist.'] };
 const name = k => WAS[k][0] || RAETE[k];
 $('aufbau').append(el('tr', null, el('th', 'Teil'), el('th', 'Worum es geht')), ...Object.keys(WAS).map(k => el('tr', null, el('td', name(k)), el('td', WAS[k][1]))));
 const basis = new URL('./', location.href).href, haken = {};
@@ -56,6 +56,7 @@ kasten(name('schulweg'), el('p', `Gut wird es mit: ${plan('schulweg', 'laufen', 
 kasten(name('muellberg'), el('p', `Gut wird es mit: ${plan('muellberg', 'dose', 'reste')}.`));
 kasten(name('nacht'), el('p', `Gut wird es mit: ${plan('nacht', 'aus', 'sensor')}. Die Straßenlampen dürfen nicht ganz fehlen.`));
 kasten(name('labor'), liste(LABOR.rezepte.map(([a, b, ...c]) => `${a} + ${b} = ${c.join(' und ')}`)));
+kasten(name('gestalten'), liste(Object.values(GARTEN.gaeste).map(([n, , b]) => `${n}: ${b.map(([a, z]) => `${z} × ${a.map(k => GARTEN.dinge[k][1]).join(' oder ')}`).join(' + ')}`)));
 kasten('Staunfragen im Staunlabor (Wiederholung)', liste(LABOR.reisen.map(r => `${r.name}: ${r.frage[0]} Richtig: ${r.frage[1].find(a => a[1])[0]}`)));
 </script>
 </body></html>

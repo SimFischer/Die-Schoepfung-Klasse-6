@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Für Lehrkräfte · Die Schöpfung</title><link rel="icon" href="bilder/symbol-192.png">
+<style>
+body{margin:0;font:17px/1.5 system-ui,"Segoe UI",sans-serif;color:#22303a;background:#f6f8f7}main{max-width:860px;margin:auto;padding:28px 20px 60px}h1{margin:0 0 6px;font-size:32px}h2{margin:36px 0 8px;font-size:23px}h3{margin:20px 0 4px;font-size:18px}p{margin:6px 0}a{color:#1d6b43}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #d3dcd7;padding:7px 10px;text-align:left;vertical-align:top}label{display:block;padding:5px 0}input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;margin-right:8px}
+.link{display:flex;gap:8px;margin:12px 0}.link input{flex:1;min-width:0;font:15px ui-monospace,Consolas,monospace;padding:10px;border:1px solid #aab8b0;border-radius:8px}button{font:600 16px system-ui,sans-serif;padding:10px 16px;border:0;border-radius:8px;background:#2a7349;color:#fff;cursor:pointer}
+details{background:#fff;border:1px solid #d3dcd7;border-radius:8px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:650}li{margin:4px 0}
+</style>
+</head>
+<body><main>
+<h1>Die Schöpfung: für Lehrkräfte</h1>
+<p><a href="./">Zum Spiel</a></p>
+<p>Die Kinder spielen am besten zu zweit an einem Gerät. Der Spielstand bleibt im Browser des Geräts. Mit dem vierstelligen Merkwort aus dem Reisebuch geht es auch an einem anderen Gerät weiter. Das Spiel sammelt keine Daten und braucht keine Anmeldung.</p>
+<h2>Aufbau</h2>
+<table id="aufbau"></table>
+<h2>Eigenen Link für die Klasse erstellen</h2>
+<p>Nehmen Sie das Häkchen weg, wenn ein Teil nicht vorkommen soll. Der Link passt sich an.</p>
+<div id="teile"></div>
+<div class="link"><input id="link" readonly aria-label="Link für die Klasse"><button id="kopieren">Link kopieren</button></div>
+<h2>Direkt zu einem Teil springen</h2>
+<p>Zum Zeigen am Beamer oder zum Ausprobieren. In diesem Modus wird nichts gespeichert.</p>
+<ul id="sprung"></ul>
+<h2>Lösungen</h2>
+<div id="loesungen"></div>
+<h2>Quellen</h2>
+<p>Figuren: KayKit (Kay Lousberg), Tiere: Quaternius, beide CC0. 3D-Technik: three.js (MIT). Texte aus der Bibel sind für Klasse 6 frei nacherzählt.</p>
+</main>
+<script type="module">
+import { STATIONEN, RAT, PROLOG, LABOR } from './inhalte.js';
+const $ = i => document.getElementById(i), el = (n, t, ...k) => { const e = document.createElement(n); if (t != null) e.textContent = t; e.append(...k); return e; };
+const RAETE = { fluss: 'Erde-Rat: Müll im Fluss', wiese: 'Erde-Rat: Die stille Wiese', wald: 'Erde-Rat: Der kahle Wald' };
+const WAS = { prolog: ['Vorspann: Die sieben Tage', '1. Mose 1: Die Kinder bringen die Tage in die richtige Reihenfolge und sehen die Welt entstehen.'], fernrohr: ['Fernrohr', 'Wie-Fragen und Warum-Fragen unterscheiden'], zeitweg: ['Zeitweg', 'Vom Urknall bis zum Menschen, in Metern ablaufen'], garten: ['Garten', '1. Mose 2 ordnen und mit 1. Mose 1 vergleichen'], theater: ['Theater', '1. Mose 1 als Antwort auf den Glauben in Babylon'], spiegel: ['Spiegelsee', 'Der Mensch als Ebenbild Gottes'], fluss: ['', 'Interessen anhören, begründen, entscheiden, Folgen nach einem Jahr sehen'], wiese: ['', 'Dasselbe mit Bienen und Blüten'], wald: ['', 'Dasselbe mit dem Wald, mit Blick 20 Jahre voraus'], ruhe: ['Der siebte Tag', 'Ruhe und ein eigener Vorsatz'], labor: ['Staunlabor (Extra)', 'Elemente verbinden, freiwillig'] };
+const name = k => WAS[k][0] || RAETE[k];
+$('aufbau').append(el('tr', null, el('th', 'Teil'), el('th', 'Worum es geht')), ...Object.keys(WAS).map(k => el('tr', null, el('td', name(k)), el('td', WAS[k][1]))));
+const basis = new URL('./', location.href).href, haken = {};
+for (const k of Object.keys(WAS).filter(k => k !== 'ruhe')) { const i = el('input'); i.type = 'checkbox'; i.checked = true; i.onchange = neu; haken[k] = i; $('teile').append(el('label', null, i, name(k))); }
+function neu() { const o = Object.keys(haken).filter(k => !haken[k].checked); $('link').value = basis + (o.length ? '?ohne=' + o.join(',') : ''); } neu();
+$('kopieren').onclick = async () => { try { await navigator.clipboard.writeText($('link').value); $('kopieren').textContent = 'Kopiert'; } catch { $('link').select(); $('kopieren').textContent = 'Jetzt Strg+C drücken'; } setTimeout(() => { $('kopieren').textContent = 'Link kopieren'; }, 2500); };
+for (const k of [...Object.keys(WAS).filter(k => k !== 'labor'), 'frei']) { const a = el('a', k === 'frei' ? 'Freies Spiel, alles geschafft' : name(k)); a.href = './?start=' + k; $('sprung').append(el('li', null, a)); }
+const kasten = (t, ...k) => $('loesungen').append(el('details', null, el('summary', t), ...k)), liste = (l, n = 'ul') => el(n, null, ...l.map(t => el('li', t))), richtig = l => liste(l.filter(a => a[1]).map(a => a[0]));
+const S = STATIONEN, zwei = (r, l) => Object.entries(r).flatMap(([k, [t]]) => [el('h3', t), liste(l.filter(x => x[0] === k).map(x => x[1]))]);
+kasten(name('prolog'), liste(PROLOG.tage.map(t => t.titel), 'ol'));
+kasten(S.fernrohr.name, ...S.fernrohr.dinge.flatMap(d => [el('h3', d.name), liste(d.saetze.map(([r, s]) => `${S.fernrohr.rahmen[r][0]}: ${s}`))]), el('h3', S.fernrohr.frage), richtig(S.fernrohr.antworten));
+kasten(S.zeitweg.name, liste(S.zeitweg.schritte.map(s => `${s.name} (${s.wann})`), 'ol'));
+kasten(S.garten.name, el('h3', S.garten.ordnen.titel), liste(S.garten.ordnen.karten, 'ol'), ...zwei(S.garten.sortieren.rahmen, S.garten.sortieren.saetze), el('h3', S.garten.frage), richtig(S.garten.antworten));
+kasten(S.theater.name, liste(S.theater.paare.map(([a, b]) => `„${a}“ → ${b}`)));
+kasten(S.spiegel.name, ...S.spiegel.fragen.flatMap(f => [el('h3', f.auftrag), richtig(f.antworten)]));
+const plan = (r, ...k) => k.map(x => RAT[r].plaene[x][0]).join(' + ');
+kasten(name('fluss'), el('p', `Gut wird es mit: ${plan('fluss', 'sammeln', 'markt')}. Der Zaun darf nicht stehen bleiben.`));
+kasten(name('wiese'), el('p', `Gut wird es mit: ${plan('wiese', 'streifen', 'ohnegift')}.`));
+kasten(name('wald'), el('p', `Gut wird es mit: ${plan('wald', 'pflanzen', 'grenze')}. Der Wald darf nicht gesperrt sein.`));
+kasten(name('labor'), liste(LABOR.rezepte.map(([a, b, c]) => `${a} + ${b} = ${c}`)));
+</script>
+</body></html>

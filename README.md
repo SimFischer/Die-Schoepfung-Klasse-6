@@ -1,10 +1,19 @@
-# Die Schöpfung · Klasse 6 (Prototyp)
+# Die Schöpfung · Klasse 6
 
 **Spielen:** https://simfischer.github.io/Die-Schoepfung-Klasse-6/
 
 3D-Lernspiel zum Abschluss der Einheit Schöpfung, Religion Klasse 6. Gedacht für zwei Kinder an einem iPad im Querformat.
 
-**Enthalten:** eine Station (Fernrohr mit den Bilderrahmen „Wie?“ und „Warum?“), ein Problem (Müll im Fluss, Erde-Rat) und das Finale „Der siebte Tag“.
+**Für Lehrkräfte** (Überblick, Klassen-Link, Lösungen): https://simfischer.github.io/Die-Schoepfung-Klasse-6/lehrkraft.html
+
+**Enthalten:**
+- Vorspann: die sieben Tage aus 1. Mose 1, vom schwarzen Bildschirm bis zum fertigen Planeten
+- fünf Orte: Fernrohr (Wie und Warum), Zeitweg, Garten (1. Mose 2), Theater (Babylon), Spiegelsee (Ebenbild)
+- Erde-Rat mit drei Problemen: Fluss, Wiese, Wald. Nach jeder Entscheidung sieht man, was ein Jahr später daraus geworden ist.
+- Finale „Der siebte Tag“
+- Extras: Müll sammeln, Staunlabor, Reisebuch mit Merkwort
+
+Auf dem iPad in Safari über „Teilen“ und „Zum Home-Bildschirm“ als App ablegen. Nach dem ersten Laden läuft das Spiel auch ohne Internet.
 
 ## Starten
 Doppelklick auf `start.cmd`, der Browser öffnet sich. Das schwarze Fenster offen lassen. Ein Doppelklick auf `index.html` reicht nicht. Für iPads braucht es GitHub Pages: alle Dateien dieses Ordners in ein Repository legen und Pages einschalten.
@@ -12,16 +21,14 @@ Doppelklick auf `start.cmd`, der Browser öffnet sich. Das schwarze Fenster offe
 ## Zusätze zur Adresse
 | Zusatz | Wirkung |
 |---|---|
-| `?start=stimmen` | beginnt beim Müll im Fluss |
-| `?start=rat` | beginnt vor dem Erde-Rat |
-| `?start=ruhe` | beginnt vor dem siebten Tag |
-| `?start=frei` | freies Umsehen |
+| `?ohne=garten,wiese` | lässt Teile weg: `prolog`, `fernrohr`, `zeitweg`, `garten`, `theater`, `spiegel`, `fluss`, `wiese`, `wald`, `labor` |
+| `?start=wald` | springt direkt zu einem Teil, zusätzlich `staunen`, `ruhe`, `frei` |
 | `?leistung` | zeigt die Bilder pro Sekunde |
 
 Mit `?start` bleibt der gespeicherte Spielstand unberührt.
 
 ## Texte ändern
-Fast alle Texte stehen in `inhalte.js`.
+Fast alle Texte und Lösungen stehen in `inhalte.js`. Die Seite für Lehrkräfte übernimmt Änderungen von selbst.
 
 ## Daten
 Keine Anmeldung, kein Tracking, keine fremden Server. Nur der Spielstand liegt im Browser. Der Satz „Ich nehme mir vor, …“ wird nicht gespeichert.

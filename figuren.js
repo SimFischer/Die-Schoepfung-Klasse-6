@@ -22,6 +22,12 @@ export const LEUTE = {
   kindB: { mass: .52, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#2f241f', haut: '#c98d62' } }, ...wams('#2f8a8a', '#f0e6d0'), ...stiefel('#7a4a2c')] },
   mia: { mass: .5, kopf: 1.12, teile: [zopf('#d9a441'), ...wams('#7a5aa8', '#efe6f7'), ...stiefel('#4a3f6b')] },
   karl: { mass: .64, teile: [{ nimm: 'alter', ohne: [1, 2], farben: { grau: '#f4f1ea' } }, ...wams('#5d6f52', '#d8c9a6'), ...stiefel('#5a4030')] },
+  martina: { mass: .52, kopf: 1.12, teile: [zopf('#5a2f1e', '#d9a070'), ...wams('#4f9a5a', '#f4ecd2'), ...stiefel('#8a5a34')] },
+  markus: { mass: .52, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#d8a648' } }, ...wams('#3f8f6a', '#e9dcae'), ...stiefel('#5b4a3c')] },
+  ronja: { mass: .52, kopf: 1.12, teile: [zopf('#c8502e'), ...robe('#7c2f5c', '#e3b04a'), ...stiefel('#5a2f3c')] },
+  fiete: { mass: .5, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#a8683a' } }, ...wams('#4d6fa8', '#dfe6ee'), ...stiefel('#37425a')] },
+  alma: { mass: .62, teile: [{ nimm: 'frau', ohne: [4, 5], farben: { '#0': '#ddd6cc', '#1': '#ddd6cc', '#2': '#ddd6cc', haut: '#b9805a' } }, ...wams('#e0a62e', '#fff6dc'), ...stiefel('#6b4a30')] },
+  enno: { mass: .67, teile: [{ nimm: 'mann', ohne: [7, 8], farben: { braun: '#3b2c22', haut: '#a56f4a' } }, ...wams('#3d5f3a', '#c9b98f'), ...stiefel('#3f2f24')] },
   jette: { mass: .63, teile: [{ nimm: 'frau', ohne: [4, 5], farben: { '#0': '#c96f35', '#1': '#c96f35', '#2': '#c96f35' } }, ...wams('#2c6a9a', '#e8eef2'), ...stiefel('#e0b02f')] },
   hinnerk: { mass: .67, teile: [{ nimm: 'mann', ohne: [7, 8], farben: { braun: '#6b4a2c' } }, ...wams('#a8483a', '#ead9b8'), ...stiefel('#3f342c')] },
   malik: { mass: .5, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#1f1916', haut: '#8a5a3c' } }, ...wams('#d9603b', '#f6d9b8'), ...stiefel('#2f6b52')] },
@@ -64,10 +70,12 @@ export class Mensch extends Wesen {
     const v = menschen.scene.getObjectByName(plan.teile[0].nimm).skeleton, namen = v.bones.map(b => b.userData.name ?? b.name), sk = new T.Skeleton(namen.map(n => kn[n]), v.boneInverses);
     const m = koerper(plan.teile, namen, sk); m.castShadow = true; m.frustumCulled = false; k.add(m);
     if (plan.kopf) kn.head.scale.setScalar(plan.kopf);
-    const i = new T.Group(); i.scale.setScalar(plan.mass); i.add(k); this.add(i); this.hoehe = 2.2 * plan.mass;
+    const i = new T.Group(); i.scale.setScalar(plan.mass); i.add(k); this.add(i); this.hoehe = 2.2 * plan.mass; this.kopf = kn.head; this.kopfUmkehr = v.boneInverses[namen.indexOf('head')];
     this.bewegen(menschen.animations.map(c => [c.name, c]), k); this.spiele.Walking_A.timeScale = 1.35;
   }
 }
+/** Setzt etwas auf den Kopf. Maße wie bei der stehenden Figur, Scheitel etwa bei 2,15. */
+export function aufsetzen(m, ding) { const g = new T.Group(); g.applyMatrix4(m.kopfUmkehr); g.add(ding); m.kopf.add(g); return g; }
 const TIERMASS = { kuh: .26, reh: .22, hirsch: .27, fuchs: .19, esel: .27 };
 export class Tier extends Wesen {
   ruhig = 'Idle'; geh = 'Walk';

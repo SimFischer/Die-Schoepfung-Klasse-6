@@ -30,3 +30,28 @@ textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--rand);borde
 @media(max-height:620px){html,body{font-size:17px}#tafel{padding:14px 18px;bottom:10px}#tafel h1{font-size:32px}.karte{font-size:19px}#himmelstext{font-size:25px}}
 @media(max-width:640px){.wahl.zwei:not(.rahmen){grid-template-columns:1fr}#rohr i{display:none}}
 @media(prefers-reduced-motion:reduce){#himmelstext{transition:none}}
+
+/* Erweiterungen der vollständigen Fassung */
+#schwarz{position:fixed;inset:0;background:#000;pointer-events:none}
+#himmelstext.mitte{top:38%}
+#raus{position:fixed;top:14px;right:14px}
+#meldung{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--gruen);color:#fff;font-weight:650;border-radius:12px;padding:10px 18px;pointer-events:none}
+#ziel .klein{font-weight:500;margin-top:2px}
+.auftrag{background:#eaf3ec;border-radius:10px;padding:9px 14px;max-width:none!important}.auftrag b{color:var(--gruen)}
+.kehrvers{font-weight:750;font-size:22px}.merksatz{font-size:20px;font-weight:600}
+.wahl.drei{grid-template-columns:repeat(3,1fr)}.wahl.drei button{text-align:center}
+.satz p{margin:6px 0 0!important}.satz .klein{color:#fff}.satz b{font-size:24px}
+.antwort:empty{display:none}.antwort{margin-top:12px!important}
+.nummer{display:inline-block;min-width:28px;height:28px;line-height:28px;margin-right:10px;border-radius:50%;background:var(--gruen);color:#fff;text-align:center}
+button.fertig:disabled{opacity:1;background:#e2f1e6;border-color:var(--gruen)}
+#tafel.gross{width:min(980px,calc(100vw - 32px))}
+#tafel ul{margin:0 0 8px;padding-left:22px}#tafel li{margin:6px 0}
+#tafel h3{font-size:19px;margin:0}
+.buch{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin:10px 0 16px}.buch p{font-size:17px;margin:2px 0 0!important}.buch .zu{color:#6a737b}
+.code{font:700 24px ui-monospace,Consolas,monospace;letter-spacing:.12em}
+input{font:700 26px ui-monospace,Consolas,monospace;letter-spacing:.15em;text-transform:uppercase;padding:10px 14px;border:2px solid var(--rand);border-radius:12px;width:200px;color:inherit;background:#fff;user-select:text;-webkit-user-select:text}
+.laborkopf{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.fund{min-height:54px;font-weight:600}
+.labor{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:46dvh;overflow:auto;padding:4px;align-content:start}
+.labor button{padding:6px 4px;font-size:15px;line-height:1.2}.labor .zeichen{display:block;font-size:30px;line-height:1.25}.labor button[aria-pressed=true]{background:#e2f1e6;border-color:var(--gruen)}.labor .neu{border-color:#e0a22f;background:#fff4d6}
+@media(max-width:640px){.buch,.wahl.drei{grid-template-columns:1fr}}
+@media(max-height:620px){.kehrvers,.merksatz{font-size:18px}.satz b{font-size:20px}}

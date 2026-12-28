@@ -11,7 +11,7 @@
 - fünf Orte: Fernrohr (Wie und Warum), Zeitweg, Garten (1. Mose 2), Theater (Babylon), Spiegelsee (Ebenbild)
 - Erde-Rat mit sechs Problemen: Fluss, Wiese, Wald, Schulweg, Müllberg, helle Nacht. Drei gehören zum Spiel, die übrigen sind freiwillig. Nach jeder Entscheidung sieht man, was ein Jahr später daraus geworden ist.
 - Finale „Der siebte Tag“
-- Extras: Müll sammeln, Staunlabor (Kombinierspiel mit 111 Dingen und fünf Reisen), Reisebuch mit Merkwort
+- Extras: Müll sammeln, sechs kleine Tiere entdecken, Staunlabor (Kombinierspiel mit 112 Dingen, fünf Reisen und Staunfragen zur Wiederholung), Reisebuch mit Merkwort
 
 Auf dem iPad in Safari über „Teilen“ und „Zum Home-Bildschirm“ als App ablegen. Nach dem ersten Laden läuft das Spiel auch ohne Internet. Das Spiel hat keinen Ton.
 

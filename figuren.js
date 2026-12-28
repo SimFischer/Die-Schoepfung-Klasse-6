@@ -1,5 +1,6 @@
 /* Menschen (KayKit) und Tiere (Quaternius), beide CC0. Umfärben nach dem Vorbild aus dem Märchenland. */
 import * as T from './vendor/three.js';
+import { teil, eins, kasten, rund } from './welt.js';
 let menschen, tiere;
 export async function modelleLaden() {
   const l = new T.GLTFLoader();
@@ -14,23 +15,24 @@ function familie(r, g, b) {
 }
 const HELL = { haut: .78, lila: .36, grau: .6, braun: .46, gruen: .36, rot: .3, schwarz: .13 };
 const wams = (haupt, arm, guertel = '#6b4a30') => ['', 'L', 'R'].map(s => ({ nimm: 'wams' + s, farben: { gruen: haupt, braun: s ? arm : guertel } }));
-const robe = (f, saum) => ['', 'L', 'R'].map(s => ({ nimm: 'robe' + s, farben: { lila: f, braun: saum } }));
+/** Pulli für Kinder: ohne Gürtel und Schnürung */
+const pulli = (haupt, arm) => ['', 'L', 'R'].map(s => ({ nimm: 'wams' + s, farben: { gruen: haupt, braun: s ? arm : haupt, grau: s ? arm : haupt } }));
 const stiefel = f => ['L', 'R'].map(s => ({ nimm: 'stiefel' + s, farben: { braun: f } }));
 const zopf = (haar, haut) => ({ nimm: 'frauZopf', ohne: [3, 4], farben: { '#0': haar, '#1': haar, ...(haut && { haut }) } });
 export const LEUTE = {
-  kindA: { mass: .52, kopf: 1.12, teile: [zopf('#8a4a26'), ...wams('#e0a22f', '#f3e3bd'), ...stiefel('#355c7d')] },
-  kindB: { mass: .52, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#2f241f', haut: '#c98d62' } }, ...wams('#2f8a8a', '#f0e6d0'), ...stiefel('#7a4a2c')] },
-  mia: { mass: .5, kopf: 1.12, teile: [zopf('#d9a441'), ...wams('#7a5aa8', '#efe6f7'), ...stiefel('#4a3f6b')] },
+  kindA: { rucksack: '#c8503c', mass: .52, kopf: 1.12, teile: [zopf('#8a4a26'), ...pulli('#e0a22f', '#f3e3bd'), ...stiefel('#355c7d')] },
+  kindB: { rucksack: '#e0a22f', mass: .52, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#2f241f', haut: '#c98d62' } }, ...pulli('#2f8a8a', '#f0e6d0'), ...stiefel('#7a4a2c')] },
+  mia: { rucksack: '#e0709a', mass: .5, kopf: 1.12, teile: [zopf('#d9a441'), ...pulli('#7a5aa8', '#efe6f7'), ...stiefel('#4a3f6b')] },
   karl: { mass: .64, teile: [{ nimm: 'alter', ohne: [1, 2], farben: { grau: '#f4f1ea' } }, ...wams('#5d6f52', '#d8c9a6'), ...stiefel('#5a4030')] },
-  martina: { mass: .52, kopf: 1.12, teile: [zopf('#5a2f1e', '#d9a070'), ...wams('#4f9a5a', '#f4ecd2'), ...stiefel('#8a5a34')] },
-  markus: { mass: .52, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#d8a648' } }, ...wams('#3f8f6a', '#e9dcae'), ...stiefel('#5b4a3c')] },
-  ronja: { mass: .52, kopf: 1.12, teile: [zopf('#c8502e'), ...robe('#7c2f5c', '#e3b04a'), ...stiefel('#5a2f3c')] },
-  fiete: { mass: .5, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#a8683a' } }, ...wams('#4d6fa8', '#dfe6ee'), ...stiefel('#37425a')] },
+  martina: { rucksack: '#d9812f', mass: .52, kopf: 1.12, teile: [zopf('#5a2f1e', '#d9a070'), ...pulli('#4f9a5a', '#f4ecd2'), ...stiefel('#8a5a34')] },
+  markus: { rucksack: '#3f6fa8', mass: .52, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#d8a648' } }, ...pulli('#3f8f6a', '#e9dcae'), ...stiefel('#5b4a3c')] },
+  ronja: { rucksack: '#3f8f8a', mass: .52, kopf: 1.12, teile: [zopf('#c8502e'), ...pulli('#7c2f5c', '#e9c9dc'), ...stiefel('#5a2f3c')] },
+  fiete: { rucksack: '#c8503c', mass: .5, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#a8683a' } }, ...pulli('#4d6fa8', '#dfe6ee'), ...stiefel('#37425a')] },
   alma: { mass: .62, teile: [{ nimm: 'frau', ohne: [4, 5], farben: { '#0': '#ddd6cc', '#1': '#ddd6cc', '#2': '#ddd6cc', haut: '#b9805a' } }, ...wams('#e0a62e', '#fff6dc'), ...stiefel('#6b4a30')] },
   enno: { mass: .67, teile: [{ nimm: 'mann', ohne: [7, 8], farben: { braun: '#3b2c22', haut: '#a56f4a' } }, ...wams('#3d5f3a', '#c9b98f'), ...stiefel('#3f2f24')] },
   jette: { mass: .63, teile: [{ nimm: 'frau', ohne: [4, 5], farben: { '#0': '#c96f35', '#1': '#c96f35', '#2': '#c96f35' } }, ...wams('#2c6a9a', '#e8eef2'), ...stiefel('#e0b02f')] },
   hinnerk: { mass: .67, teile: [{ nimm: 'mann', ohne: [7, 8], farben: { braun: '#6b4a2c' } }, ...wams('#a8483a', '#ead9b8'), ...stiefel('#3f342c')] },
-  malik: { mass: .5, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#1f1916', haut: '#8a5a3c' } }, ...wams('#d9603b', '#f6d9b8'), ...stiefel('#2f6b52')] },
+  malik: { rucksack: '#3f7fb0', mass: .5, kopf: 1.12, teile: [{ nimm: 'mann', ohne: [2, 3, 4, 7, 8], farben: { braun: '#1f1916', haut: '#8a5a3c' } }, ...pulli('#d9603b', '#f6d9b8'), ...stiefel('#2f6b52')] },
 };
 function koerper(teile, namen, skelett) {
   const P = [], N = [], C = [], SI = [], SW = [], IX = [], f = new T.Color();
@@ -62,6 +64,10 @@ class Wesen extends T.Group {
     this.mix.update(dt);
   }
 }
+const stueck = l => { const m = new T.Mesh(eins(l), stoff); m.castShadow = true; return m; }, dunkler = f => '#' + new T.Color(f).multiplyScalar(.6).getHexString();
+const rucksack = f => stueck([teil(kasten(.52, .56, .22), f, [0, .88, -.4]), teil(kasten(.4, .24, .1), dunkler(f), [0, .76, -.53]), teil(kasten(.54, .1, .24), dunkler(f), [0, 1.13, -.4]), ...[-.2, .2].map(x => teil(kasten(.08, .5, .05), dunkler(f), [x, .92, .27], [-.08, 0, 0]))]);
+/** Aufdruck auf dem Pulli: ein heller Kreis mit buntem Punkt */
+const aufdruck = f => stueck([teil(rund(.15, .15, .04, 16), '#fff6e0', [0, .84, .325], [Math.PI / 2 - .12, 0, 0]), teil(rund(.085, .085, .05, 5), f, [0, .84, .335], [Math.PI / 2 - .12, 0, 0])]);
 export class Mensch extends Wesen {
   ruhig = 'Idle_A'; geh = 'Walking_A'; lauf = 'Running_A';
   constructor(wer) {
@@ -72,6 +78,7 @@ export class Mensch extends Wesen {
     if (plan.kopf) kn.head.scale.setScalar(plan.kopf);
     const i = new T.Group(); i.scale.setScalar(plan.mass); i.add(k); this.add(i); this.hoehe = 2.2 * plan.mass; this.kopf = kn.head; this.kopfUmkehr = v.boneInverses[namen.indexOf('head')];
     this.bewegen(menschen.animations.map(c => [c.name, c]), k); this.spiele.Walking_A.timeScale = 1.35;
+    if (plan.rucksack) { const r = new T.Group(); r.applyMatrix4(v.boneInverses[namen.indexOf('chest')]); r.add(rucksack(plan.rucksack), aufdruck(plan.rucksack)); kn.chest.add(r); }
   }
 }
 /** Setzt etwas auf den Kopf. Maße wie bei der stehenden Figur, Scheitel etwa bei 2,15. */

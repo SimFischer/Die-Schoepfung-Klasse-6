@@ -33,7 +33,7 @@ export async function rat(K, p) {
   for (;;) {
     kam.fest = blick; const plan = await planen(K, p); const [text, gut] = anwenden(p, stand.z, plan); await K.jahr(RAT.nachher, K.aussehen); K.sichern();
     kam.fest = p === 'fluss' && stand.z.zaun && stand.z.muell < .15 ? K.nah(leute.hirsch, 5) : K.RATBLICK[p]; kam.neu = true; K.tafel.hidden = true; await K.warte(1.8);
-    if (gut) { await K.sage(RAT.nachher, text); if (p === 'wald') { stand.z.erwachsen = true; await K.jahr(R0.folgen.spaeter, K.aussehen, 20); kam.fest = K.RATBLICK.wald; kam.neu = true; await K.warte(1.5); await K.sage(R0.folgen.spaeter, R0.folgen.dann); } break; }
+    if (gut) { await K.sage(RAT.nachher, text); if (p === 'wald') { stand.z.erwachsen = true; await K.jahr(R0.folgen.spaeter, K.aussehen, 20); kam.fest = K.RATBLICK.wald; kam.neu = true; await K.warte(1.5); await K.sage(R0.folgen.spaeter, R0.folgen.dann); } kam.fest = blick; kam.neu = true; K.tafel.hidden = true; const froh = [...RUNDE[p].map(k => leute[k]), K.ich]; froh.forEach(f => { f.pose = 'Cheering'; }); K.jubel(richtung(rx, rz)); await K.warte(2.2); froh.forEach(f => { f.pose = ''; }); break; }
     await new Promise(r => { K.zeige('', el('div', 'name', RAT.nachher), el('p', '', text), el('p', '', RAT.nochmal), K.reihe(K.knopf(RAT.wieder, r, 'haupt'))); K.fokus(); }); kam.neu = true;
   }
   await mission(K, p); const vorher = K.genug(); stand.rate.push(p); stand.problem = null; stand.begonnen = false; stand.gehoert = []; stand.z = {}; if (K.genug() && !vorher) await K.merke('Der Erde-Rat', RAT.merksatz);

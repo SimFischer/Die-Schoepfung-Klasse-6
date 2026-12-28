@@ -56,5 +56,6 @@ kasten(name('schulweg'), el('p', `Gut wird es mit: ${plan('schulweg', 'laufen', 
 kasten(name('muellberg'), el('p', `Gut wird es mit: ${plan('muellberg', 'dose', 'reste')}.`));
 kasten(name('nacht'), el('p', `Gut wird es mit: ${plan('nacht', 'aus', 'sensor')}. Die Straßenlampen dürfen nicht ganz fehlen.`));
 kasten(name('labor'), liste(LABOR.rezepte.map(([a, b, ...c]) => `${a} + ${b} = ${c.join(' und ')}`)));
+kasten('Staunfragen im Staunlabor (Wiederholung)', liste(LABOR.reisen.map(r => `${r.name}: ${r.frage[0]} Richtig: ${r.frage[1].find(a => a[1])[0]}`)));
 </script>
 </body></html>

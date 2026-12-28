@@ -10,23 +10,21 @@ import { labor } from './labor.js';
 
 const $ = i => document.getElementById(i), tafel = $('tafel'), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), adresse = new URLSearchParams(location.search);
 const SPEICHER = 'schoepfung-6', ohne = (adresse.get('ohne') ?? '').split(','), probe0 = adresse.has('start');
-export const alleRaete = ['fluss', 'wiese', 'wald'];
+export const alleRaete = ['fluss', 'wiese', 'wald', 'schulweg', 'muellberg', 'nacht'];
 const orte = Object.keys(STATIONEN).filter(k => !ohne.includes(k)), raete = alleRaete.filter(k => !ohne.includes(k));
-const frisch = () => ({ figur: 'kindA', prolog: ohne.includes('prolog'), fertig: [], rate: [], begonnen: false, gehoert: [], z: {}, jahr: 0, muell: [], labor: [], ruhe: false });
+const frisch = () => ({ figur: 'kindA', prolog: ohne.includes('prolog'), fertig: [], rate: [], problem: null, mission: {}, begonnen: false, gehoert: [], z: {}, jahr: 0, muell: [], labor: [], ruhe: false });
 let stand = frisch();
 const sichern = () => { if (!probe0) try { localStorage.setItem(SPEICHER, JSON.stringify(stand)); } catch { /* privater Modus */ } };
-const laden = () => { try { const s = JSON.parse(localStorage.getItem(SPEICHER)); return Array.isArray(s?.fertig) ? { ...frisch(), ...s } : null; } catch { return null; } };
-const offen = () => orte.filter(k => !stand.fertig.includes(k)), problem = () => raete.find(k => !stand.rate.includes(k));
-const phase = () => !stand.prolog ? 'prolog' : offen().length ? 'staunen' : problem() ? (stand.gehoert.length < Object.keys(RAT[problem()].stimmen).length ? 'stimmen' : 'rat') : !stand.ruhe ? 'ruhe' : 'frei';
+const laden = () => { try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (!Array.isArray(s?.fertig)) return null; if (s.begonnen && !s.problem) s.problem = ['fluss', 'wiese', 'wald'].find(k => !s.rate.includes(k)); return { ...frisch(), ...s }; } catch { return null; } };
+const offen = () => orte.filter(k => !stand.fertig.includes(k)), problem = () => raete.includes(stand.problem) && !stand.rate.includes(stand.problem) ? stand.problem : null, uebrig = () => raete.filter(k => !stand.rate.includes(k));
+/** Nach drei gelösten Problemen darf der siebte Tag kommen. Die übrigen sind freiwillig. */
+const genug = () => raete.length - uebrig().length >= Math.min(3, raete.length);
+const phase = () => !stand.prolog ? 'prolog' : offen().length ? 'staunen' : problem() ? (stand.gehoert.length < Object.keys(RAT[problem()].stimmen).length ? 'stimmen' : 'rat') : !genug() ? 'waehlen' : !stand.ruhe ? 'ruhe' : 'frei';
 
-/* ---------- Merkwort: 16 Bit Spielstand und 4 Bit Prüfsumme ---------- */
-const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', alleOrte = Object.keys(STATIONEN);
-const pruef = n => (n ^ n >> 4 ^ n >> 8 ^ n >> 12 ^ 9) & 15;
-export function merkwort(s) { let n = s.figur === 'kindB' ? 1 : 0; n |= (s.prolog ? 1 : 0) << 1; alleOrte.forEach((k, i) => { if (s.fertig.includes(k)) n |= 4 << i; }); alleRaete.forEach((k, i) => { if (s.rate.includes(k)) n |= 128 << i; }); n |= (s.ruhe ? 1 : 0) << 10; n |= s.muell.length << 11; const g = n << 4 | pruef(n); return [15, 10, 5, 0].map(b => ABC[g >> b & 31]).join(''); }
-export function ausMerkwort(w) { const z = [...w.toUpperCase().replace(/[^A-Z0-9]/g, '')].map(c => ABC.indexOf(c)); if (z.length !== 4 || z.includes(-1)) return null; const g = z.reduce((a, b) => a << 5 | b, 0), n = g >> 4, m = n >> 11; if (pruef(n) !== (g & 15) || m > 24) return null; return { ...frisch(), figur: n & 1 ? 'kindB' : 'kindA', prolog: !!(n & 2), fertig: alleOrte.filter((_, i) => n & 4 << i), rate: alleRaete.filter((_, i) => n & 128 << i), ruhe: !!(n & 1024), muell: Array.from({ length: m }, (_, i) => i) }; }
-
-/* ---------- Ton ---------- */
-let tonAn = true, ac; function klang(...noten) { if (!tonAn) return; try { ac ??= new AudioContext(); ac.resume(); noten.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + .5); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .55); }); } catch { /* ohne Ton weiter */ } }
+/* ---------- Merkwort: 19 Bit Spielstand und 6 Bit Prüfsumme, zusammen fünf Zeichen ---------- */
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', alleOrte = Object.keys(STATIONEN), pruef = n => Math.imul(n + 77, 2654435761) >>> 26;
+export function merkwort(s) { let n = s.figur === 'kindB' ? 1 : 0; if (s.prolog) n |= 2; alleOrte.forEach((k, i) => { if (s.fertig.includes(k)) n |= 4 << i; }); alleRaete.forEach((k, i) => { if (s.rate.includes(k)) n |= 128 << i; }); if (s.ruhe) n |= 1 << 13; n |= s.muell.length << 14; const g = n << 6 | pruef(n); return [20, 15, 10, 5, 0].map(b => ABC[g >> b & 31]).join(''); }
+export function ausMerkwort(w) { const z = [...w.toUpperCase().replace(/[^A-Z0-9]/g, '')].map(c => ABC.indexOf(c)); if (z.length !== 5 || z.includes(-1)) return null; const g = z.reduce((a, b) => a << 5 | b, 0), n = g >> 6, m = n >> 14; if (pruef(n) !== (g & 63) || m > 24) return null; return { ...frisch(), figur: n & 1 ? 'kindB' : 'kindA', prolog: !!(n & 2), fertig: alleOrte.filter((_, i) => n & 4 << i), rate: alleRaete.filter((_, i) => n & 128 << i), ruhe: !!(n & 1 << 13), muell: Array.from({ length: m }, (_, i) => i) }; }
 
 /* ---------- Bühne ---------- */
 let bild; try { bild = new T.WebGLRenderer({ canvas: $('bild'), antialias: true, powerPreference: 'high-performance' }); } catch { tafel.hidden = false; tafel.className = 'mitte'; tafel.textContent = 'Auf diesem Gerät läuft die 3D-Ansicht leider nicht.'; throw new Error('WebGL fehlt'); }
@@ -46,12 +44,16 @@ function hinstellen(f, x, z, nachX, nachZ) { f.d = richtung(x, z); f.vor = tange
 const setzen = (f, d, v) => { f.d = d; f.vor = v; ausrichten(f); const o = hindernisse.find(o => o.f === f); if (o) o.d = d; };
 const drehenZu = (f, d) => { f.vor = tangente(d.clone().sub(f.d), f.d); };
 const HEIM = { mia: [-7, -3.7, -4, 1], karl: [-9.3, -4.3, -4, 1], jette: [.3, 6.4, 3, 6], hinnerk: [10.3, 3.2, 6, 3], malik: [5.4, -2.6, 3, -3], martina: [8.6, -7.4, 6, -4], markus: [-13.1, -1.5, -10, 0], ronja: [6.4, 9.7, 4, 6], fiete: [2.2, -13.1, 2.4, -9], alma: [-9.4, 9.3, -6, 6], enno: [-2.2, -10.8, -3, -6] };
+/** Wer bei welchem Problem woanders steht */
+const STEHT = { schulweg: { fiete: [20.2, -2.2, 18, 3], martina: [16.9, 2.5, 17, -2], ronja: [19.7, 2.6, 19, -2] }, muellberg: { malik: [20.1, 1.5, 22, 1], markus: [24.2, 2.9, 22, 1], hinnerk: [24, 4.9, 23, 0] }, nacht: { markus: [8.4, -4.6, 9, -9], enno: [11.6, -4.4, 9, -9], karl: [7.9, 2.6, 3, 2] } };
 const leute = {}; for (const [k, p] of Object.entries(HEIM)) { leute[k] = hinstellen(new Mensch(k), ...p); hindernisse.push({ d: leute[k].d, r: .35, f: leute[k] }); }
 leute.hirsch = hinstellen(new Tier('hirsch'), -1.2, -6.2, 2, -6); hindernisse.push({ d: leute.hirsch.d, r: .5, f: leute.hirsch });
 const REDET = { Mia: 'mia', 'Opa Karl': 'karl', Markus: 'markus', Martina: 'martina', Ronja: 'ronja', Fiete: 'fiete' };
 const herde = [['kuh', 15, -4], ['kuh', 12.6, -5.4], ['reh', -3.4, -7.6], ['reh', -15, 3], ['fuchs', -6, 13.2], ['esel', 7.6, -3.4], ['kuh', -31, 1.5], ['reh', -38, -2], ['reh', 24, 2.5], ['esel', 31, -1]].map(([a, x, z], i) => { const t = hinstellen(new Tier(a), x, z, x + Math.sin(i * 2), z + Math.cos(i * 2)); if (a !== 'fuchs' && i % 2 === 0) t.pose = 'Eating'; hindernisse.push({ d: t.d, r: a === 'kuh' ? .9 : .45, f: t }); return t; });
 const fuchs = herde[4];
 let ich, kranz = false; const wer = k => { const alt = ich; ich = new Mensch(k); kranz = false; if (alt) { szene.remove(alt); ich.d = alt.d; ich.vor = alt.vor; ausrichten(ich); szene.add(ich); } else hinstellen(ich, ...ORT.start, ...ORT.fernrohr); }; wer('kindA');
+
+function aufstellen() { const p = problem(), l = { ...HEIM, ...(stand.begonnen && STEHT[p]) }; for (const k in l) hinstellen(leute[k], ...l[k]); if (['ruhe', 'frei'].includes(phase()) || stand.ruhe && p !== 'nacht') karlZurBank(); }
 
 /* ---------- Zeichen: Marken über Zielen, Pfeil am Boden ---------- */
 const gelb = new T.MeshBasicMaterial({ color: '#ffd23f' }), blau = new T.MeshBasicMaterial({ color: '#4fb3ff' }), marken = {};
@@ -64,6 +66,7 @@ function ziele() {
   if (p === 'staunen') offen().forEach(k => ort(k)); if (p === 'frei') orte.forEach(k => ort(k, true));
   if (p === 'stimmen') { const s = RAT[problem()].stimmen; for (const k in s) if (!stand.gehoert.includes(k)) l.push({ id: k, d: leute[k].d, h: leute[k].hoehe + .35, knopf: s[k].knopf, nah: k === 'hirsch' ? 2.4 : 1.8, tun: () => stimme(K, problem(), k) }); }
   if (p === 'rat') l.push({ id: 'rat', d: richtung(...ORT.rat), h: 1.6, knopf: 'Den Rat eröffnen', nah: 2.9, tun: () => rat(K, problem()) });
+  if (['waehlen', 'ruhe', 'frei'].includes(p) && uebrig().length && !offen().length) l.push({ id: 'mehr', d: richtung(...ORT.rat), h: 1.6, knopf: RAT.waehlen.knopf, nah: 2.9, bonus: p !== 'waehlen', tun: async () => { sperren(); const k = await waehle(p !== 'waehlen'); if (k) await beginne(k); loslassen(); } });
   if (p === 'ruhe') l.push({ id: 'ruhe', d: richtung(...ORT.bank), h: 1.5, knopf: RUHE.knopf, nah: 2.1, tun: ruhe });
   if (!ohne.includes('labor')) l.push({ id: 'labor', d: richtung(...ORT.labor), h: 3.9, knopf: LABOR.knopf, nah: 3, bonus: true, tun: () => labor(K) }); return l;
 }
@@ -148,24 +151,30 @@ function zielText() {
 const sage = (name, text, weiter = 'Weiter') => new Promise(r => { zeige('', el('div', 'name', name), el('p', '', text), reihe(knopf(weiter, r, 'haupt'))); fokus(); });
 async function gespraech(l) { for (const [n, t] of l) { const f = leute[REDET[n]]; if (f) { drehenZu(f, ich.d); kam.fest = nah(f); f.pose = 'Interact'; warte(.9).then(() => { f.pose = ''; }); } await sage(n, t); } }
 /** Frage mit Antworten [Text, richtig?, Name, Reaktion]. Falsche Antworten führen zurück zur Frage. */
-async function antworten(kopf, liste, aufg = false) { const l = mischen(liste); for (;;) { const i = await new Promise(r => { const w = el('div', 'wahl'); l.forEach(([t], i) => w.append(knopf(t, () => r(i)))); zeige('', aufg ? auftrag(kopf) : el('h2', '', kopf), w); }), [, gut, n, s] = l[i]; klang(...(gut ? [523, 659, 784] : [262])); await sage(n, s, gut ? 'Weiter' : 'Noch einmal'); if (gut) return; } }
+async function antworten(kopf, liste, aufg = false) { const l = mischen(liste); for (;;) { const i = await new Promise(r => { const w = el('div', 'wahl'); l.forEach(([t], i) => w.append(knopf(t, () => r(i)))); zeige('', aufg ? auftrag(kopf) : el('h2', '', kopf), w); }), [, gut, n, s] = l[i]; await sage(n, s, gut ? 'Weiter' : 'Noch einmal'); if (gut) return; } }
 let meldeZeit = 0; function melde(t, s = 3) { $('meldung').textContent = t; $('meldung').hidden = false; meldeZeit = uhr + s; }
 
 /* ---------- Ablauf ---------- */
 async function besuch(k) {
-  sperren(); await stationen[k](K, STATIONEN[k]); const neu = !stand.fertig.includes(k); if (neu) stand.fertig.push(k); sichern(); klang(523, 659, 784, 1047); await merke(STATIONEN[k].name, STATIONEN[k].merksatz); kam.neu = true; await weiter(neu);
+  sperren(); await stationen[k](K, STATIONEN[k]); const neu = !stand.fertig.includes(k); if (neu) stand.fertig.push(k); sichern(); await merke(STATIONEN[k].name, STATIONEN[k].merksatz); kam.neu = true; await weiter(neu);
 }
 const merke = (name, satz) => new Promise(r => { zeige('', el('div', 'name', `Merksatz: ${name}`), el('p', 'merksatz', satz), el('p', 'klein', 'Der Satz steht jetzt in eurem Reisebuch.'), reihe(knopf('Weiter', r, 'haupt'))); fokus(); });
 /** Schaut, was als Nächstes kommt, und gibt dann die Steuerung frei. */
 async function weiter(neu = true) {
-  const p = problem(); if (stand.prolog && !offen().length && p && !stand.begonnen) {
-    sperren(); if (p === raete[0] && neu) await gespraech(RAT.uebergang); stand.begonnen = true; stand.gehoert = []; stand.z = p === 'fluss' ? { muell: 1 } : { ...(stand.z.schild && { schild: true }) };
-    await jahr(RAT[p].zeit, aussehen); sichern(); kam.fest = RATBLICK[p]; kam.neu = true; tafel.hidden = true; await warte(1.3); await sage(...RAT[p].anfang); kam.neu = true;
+  if (stand.prolog && !offen().length && (problem() ? !stand.begonnen : !genug())) {
+    sperren(); const p = problem(), erstes = uebrig().length === raete.length; if (erstes && !p && neu) await gespraech(RAT.uebergang); await beginne(p ?? (erstes ? raete[0] : await waehle()));
   } else if (phase() === 'ruhe' && neu) { sperren(); karlZurBank(); kam.fest = nah(leute.karl); kam.neu = true; await sage('Opa Karl', RAT.geschafft); await sage(...RUHE.einladung); kam.neu = true; }
   loslassen();
 }
+/** Die Kinder suchen sich das nächste Problem aus. */
+const waehle = kannNein => new Promise(r => { kam.fest = titelflug(uhr); const w = el('div', 'wahl zwei'); uebrig().forEach(k => { const b = knopf(RAT[k].name, () => { r(k); }); b.append(el('small', '', RAT[k].kurz)); w.append(b); }); zeige('', el('h2', '', RAT.waehlen.frage), w, ...(kannNein ? [reihe(knopf(RAT.waehlen.spaeter, () => r(null)))] : [])); });
+async function beginne(p) {
+  stand.problem = p; stand.begonnen = true; stand.gehoert = []; stand.z = p === 'fluss' ? { muell: 1 } : {}; await jahr(RAT[p].zeit, () => { aufstellen(); aussehen(); }); sichern();
+  kam.fest = RATBLICK[p]; kam.neu = true; tafel.hidden = true; await warte(1.3); await sage(...RAT[p].anfang); kam.neu = true;
+}
+const titelflug = s => () => { const w = (uhr - s) * .06 + .6; return { p: V(Math.sin(w) * 40, 30, Math.cos(w) * 40), l: V(0, -3, 0), o: V(0, 1, 0), k: 5 }; };
 const schwenk = (px, pz, hoch, lx, lz) => () => { const u = Math.sin(uhr * .12) * .8, d = richtung(px, pz + u); return { p: ueberBoden(auf(d, hoch)), l: auf(richtung(lx, lz + u), -.5), o: d, fov: 50, k: 3 }; };
-const RATBLICK = { fluss: schwenk(-2.4, 6.2, 3.4, 3.1, 2.6), wiese: () => ({ ...schwenk(-5.2, 7.2, 2.7, -9.4, 10.6)(), ohneMich: true }), wald: schwenk(-6.6, -5.2, 4.2, -5.8, -11) };
+const RATBLICK = { fluss: schwenk(-2.4, 6.2, 3.4, 3.1, 2.6), wiese: () => ({ ...schwenk(-5.2, 7.2, 2.7, -9.4, 10.6)(), ohneMich: true }), wald: schwenk(-6.6, -5.2, 4.2, -5.8, -11), schulweg: () => ({ ...schwenk(17.6, -6.4, 3.3, 18, 1.6)(), ohneMich: true }), muellberg: () => ({ ...schwenk(23.6, -1.6, 2.6, 21.2, 3.4)(), ohneMich: true }), nacht: () => ({ ...schwenk(4.6, 3.1, 2.7, 11, 2.6)(), l: auf(richtung(11, 2.6), 1.5), ohneMich: true }) };
 let nachtSoll = 0, abendSoll = 0, dunkel = 0, raffer = 0;
 /** Zeitraffer: Der Planet dreht sich, Tag und Nacht wechseln. */
 async function jahr(text, tu, viele = 1) {
@@ -176,7 +185,11 @@ function himmelstext(t) { const h = $('himmelstext'); if (t) h.textContent = t; 
 /** Überträgt den Spielstand auf den Planeten. */
 function aussehen() {
   const p = stand.begonnen ? problem() : null, z = stand.z, h = leute.hirsch, klar = p !== 'fluss' || z.muell < .15;
-  welt.setzeMuell(p === 'fluss' ? z.muell : 0); welt.zaun.visible = p === 'fluss' && !!z.zaun; welt.schilder.visible = !!z.schild;
+  welt.setzeMuell(p === 'fluss' ? z.muell : 0); welt.zaun.visible = p === 'fluss' && !!z.zaun; welt.schilder.visible = p === 'fluss' && !!z.schild;
+  const fertig = k => stand.rate.includes(k), da = k => p === k, laeuft = z.laufen && z.sicher;
+  welt.setzeSchulweg(da('schulweg') ? { autos: z.verbieten ? 0 : laeuft ? 2 : z.laufen ? 7 : z.bus ? 8 : 10, parkplatz: !!z.parkplatz, parker: !!z.parkplatz && !z.verbieten && !laeuft, bus: !!z.bus && !z.verbieten, raeder: z.laufen ? (z.sicher ? 8 : z.parkplatz ? 0 : 2) : z.verbieten && !z.parkplatz ? 4 : 0, zebra: !!z.sicher } : fertig('schulweg') ? { autos: 1, raeder: 8, zebra: true } : { autos: 3 });
+  welt.setzeBerg(!da('muellberg') || z.dose && z.reste || z.graben ? 0 : z.dose ? .5 : z.reste ? .7 : z.trennen ? .85 : 1, { tonnen: da('muellberg') ? !!(z.trennen || z.eimer) : fertig('muellberg'), tisch: da('muellberg') ? !!z.reste : fertig('muellberg'), huegel: da('muellberg') && !!z.graben && !(z.dose && z.reste) });
+  const n = da('nacht'), klarN = n && z.aus && z.sensor && !z.dunkel; welt.setzeLicht(n ? { lampen: z.dunkel ? 0 : z.sensor ? .34 : 1, fenster: !z.aus, wuermer: klarN || !!z.dunkel, sterne: klarN || !!z.dunkel, stark: z.kraftwerk ? 1.6 : klarN ? .6 : 1 } : {}); nachtSoll = n ? .95 : 0; himmel.userData.u.sterne.value = !n || klarN || z.dunkel ? 1 : 0;
   const gut = p !== 'wiese' || z.streifen && z.ohnegift; welt.setzeBluete(p === 'wiese' ? (gut ? 1 : z.streifen ? .85 : z.ohnegift ? .25 : .04) : 1, gut); if (p === 'wiese' && z.streifen && !gut) welt.setzeBluete(.85, false);
   if (p === 'wald') welt.setzeWald(false, z.erwachsen ? 1 : z.pflanzen ? .3 : 0); else welt.setzeWald(!stand.rate.includes('wald'), stand.rate.includes('wald') ? 1 : 0);
   if (p === 'wald' && !z.erwachsen) { hinstellen(h, -8.7, -9.6, -5, -11); h.pose = ''; } else if (klar && !(p === 'fluss' && z.zaun)) { hinstellen(h, -.45, -6, 2, -6); h.pose = 'Eating'; } else { hinstellen(h, z.zaun ? -1.7 : -1.2, -6.2, 2, -6); h.pose = ''; }
@@ -191,7 +204,7 @@ function bonusZeigen() {
 }
 function sammeln() {
   for (let i = 0; i < welt.streu.length; i++) { const s = welt.streu[i]; if (stand.muell.includes(i) || s.d.distanceTo(ich.d) * R > 1.05) continue;
-    stand.muell.push(i); s.m.visible = false; klang(660, 880); sichern(); zielText(); const b = SAMMELN.bonus.find(b => b[0] === stand.muell.length); if (b) { bonusZeigen(); sperren(); klang(523, 659, 784, 1047); if (b === SAMMELN.bonus[2]) { const o = V(.2, .7, 1).normalize(); kam.fest = { p: o.clone().multiplyScalar(66), l: V(0, 6, 0), o: V(0, 1, 0), k: 2 }; } else kam.fest = nah(ich, 4); warte(b === SAMMELN.bonus[2] ? 2.5 : .6).then(() => sage(b[1], b[2])).then(() => { kam.neu = true; loslassen(); }); } else melde(SAMMELN.stand(stand.muell.length, welt.streu.length)); return; }
+    stand.muell.push(i); s.m.visible = false; sichern(); zielText(); const b = SAMMELN.bonus.find(b => b[0] === stand.muell.length); if (b) { bonusZeigen(); sperren(); if (b === SAMMELN.bonus[2]) { const o = V(.2, .7, 1).normalize(); kam.fest = { p: o.clone().multiplyScalar(66), l: V(0, 6, 0), o: V(0, 1, 0), k: 2 }; } else kam.fest = nah(ich, 4); warte(b === SAMMELN.bonus[2] ? 2.5 : .6).then(() => sage(b[1], b[2])).then(() => { kam.neu = true; loslassen(); }); } else melde(SAMMELN.stand(stand.muell.length, welt.streu.length)); return; }
 }
 function fuchsSchritt(dt) { if (!begleiter) return; const l = fuchs.d.distanceTo(ich.d) * R; if (l > 9) { fuchs.d.copy(ich.d).addScaledVector(kam.vor, -.2).normalize(); if (!begehbar(fuchs.d)) fuchs.d.copy(ich.d); } if (l > 1.5 && frei) { const v = tangente(ich.d.clone().sub(fuchs.d), fuchs.d), n = fuchs.d.clone().addScaledVector(v, Math.min(4.4, l * 1.6) * dt / R).normalize(); fuchs.vor.lerp(v, Math.min(1, dt * 8)); fuchs.tempo = 2; if (begehbar(n)) fuchs.d.copy(n); else fuchs.d.lerp(ich.d, dt * 1.5).normalize(); tangente(fuchs.vor, fuchs.d); } else fuchs.tempo = 0; }
 
@@ -204,19 +217,19 @@ async function ruhe() {
   let mahnt = 0; ruhigTippen = () => { if (uhr > mahnt) { mahnt = uhr + 4; himmelstext(RUHE.antippen); } };
   for (const z of RUHE.zeilen) { himmelstext(z); await warte(4.6); himmelstext(''); await warte(1.5); } nachtSoll = .75; await warte(3.5); ruhigTippen = null;
   const satz = await new Promise(r => { const t = el('textarea'); t.rows = 2; t.maxLength = 140; t.value = RUHE.beginn; t.setAttribute('aria-label', RUHE.vorsatz); const b = knopf(RUHE.fertig, () => r(t.value.trim()), 'haupt'); b.disabled = true; t.oninput = () => { b.disabled = t.value.trim().length < RUHE.beginn.trim().length + 4; }; zeige('', el('h2', '', RUHE.vorsatz), t, el('p', 'klein', RUHE.hinweis), reihe(b)); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
-  klang(523, 659, 784, 1047); himmelstext(satz); stand.ruhe = true; sichern(); zeige('schmal', reihe(knopf(RUHE.frei, () => { himmelstext(''); abendSoll = nachtSoll = 0; ich.pose = karl.pose = ''; ich.lift = 0; karlZurBank(); hinstellen(ich, bx + 1.3, bz + 1.1, ...blick); kam.vor.copy(ich.vor); loslassen(); }, 'haupt')));
+  himmelstext(satz); stand.ruhe = true; sichern(); const ende = lab => { himmelstext(''); abendSoll = nachtSoll = 0; ich.pose = karl.pose = ''; ich.lift = 0; karlZurBank(); hinstellen(ich, bx + 1.3, bz + 1.1, ...blick); kam.vor.copy(ich.vor); aufstellen(); loslassen(); if (lab) labor(K); }; zeige('schmal', reihe(...(ohne.includes('labor') ? [] : [knopf(LABOR.knopf, () => ende(true))]), knopf(RUHE.frei, () => ende(false), 'haupt')));
 }
 
 /* ---------- Reisebuch ---------- */
 function buch() {
   sperren(); const l = el('div', 'buch'), satz = (n, t, ok) => { const a = el('section', ok ? '' : 'zu'); a.append(el('h3', '', n), el('p', '', ok ? t : BUCH.offen)); l.append(a); };
-  if (!ohne.includes('prolog')) satz('Die sieben Tage', PROLOG.merksatz, stand.prolog); orte.forEach(k => satz(STATIONEN[k].name, STATIONEN[k].merksatz, stand.fertig.includes(k))); if (raete.length) satz('Der Erde-Rat', RAT.merksatz, !problem());
+  if (!ohne.includes('prolog')) satz('Die sieben Tage', PROLOG.merksatz, stand.prolog); orte.forEach(k => satz(STATIONEN[k].name, STATIONEN[k].merksatz, stand.fertig.includes(k))); if (raete.length) satz('Der Erde-Rat', RAT.merksatz, genug()); const getan = raete.filter(k => stand.rate.includes(k)); if (getan.length) { const a = el('section'); a.append(el('h3', '', 'Gelöste Probleme'), el('p', '', getan.map(k => RAT[k].name).join(', '))); l.append(a); } const ziel = getan.filter(k => RAT[k].mission[stand.mission[k]]); if (ziel.length) { const a = el('section'), ul = el('ul'); ziel.forEach(k => ul.append(el('li', '', RAT[k].mission[stand.mission[k]]))); a.append(el('h3', '', 'Eure Missionen'), ul); l.append(a); }
   const extra = el('p', '', `${SAMMELN.stand(stand.muell.length, welt.streu.length)}. ${SAMMELN.bonus.filter(b => stand.muell.length >= b[0]).map(b => b[1]).join(', ') || 'Ab acht Teilen gibt es eine Überraschung.'}`), code = el('p', ''); code.append(BUCH.code + ' ', el('b', 'code', merkwort(stand)), el('span', 'klein', ' ' + BUCH.codeHinweis));
-  const u = reihe(...(stand.prolog && !ohne.includes('prolog') ? [knopf('Sieben Tage noch einmal ansehen', async () => { await vorspann(K, true); aussehen(); kam.neu = true; loslassen(); })] : []), knopf('Zur Startseite', () => { location.reload(); }), knopf('Schließen', loslassen, 'haupt')); zeige('mitte gross', el('h2', '', BUCH.titel), l, extra, code, u); fokus();
+  const u = reihe(...(stand.ruhe && !ohne.includes('labor') ? [knopf(LABOR.knopf, () => { loslassen(); labor(K); })] : []), ...(stand.prolog && !ohne.includes('prolog') ? [knopf('Sieben Tage noch einmal ansehen', async () => { await vorspann(K, true); aussehen(); kam.neu = true; loslassen(); })] : []), knopf('Zur Startseite', () => { location.reload(); }), knopf('Schließen', loslassen, 'haupt')); zeige('mitte gross', el('h2', '', BUCH.titel), l, extra, code, u); fokus();
 }
 
 /* ---------- Was die Aufgaben benutzen dürfen ---------- */
-const K = { $, V, el, zeige, knopf, reihe, fokus, auftrag, mischen, sage, gespraech, antworten, klang, warte, tween, melde, nah, auf, ueberBoden, hinstellen, setzen, drehenZu, tangente, sperren, loslassen, jahr, himmelstext, aussehen, sichern, merke, weiter, tafel, kam, leute, herde, welt, himmel, sonne, umgebung, kamera, HEIM, RATBLICK, orte, offeneRaete: () => raete.filter(k => !stand.rate.includes(k)), licht: null, get uhr() { return uhr; }, get ich() { return ich; }, get stand() { return stand; } };
+const K = { $, V, el, zeige, knopf, reihe, fokus, auftrag, mischen, sage, gespraech, antworten, warte, tween, melde, nah, auf, ueberBoden, hinstellen, setzen, drehenZu, tangente, sperren, loslassen, jahr, himmelstext, aussehen, sichern, merke, weiter, tafel, kam, leute, herde, welt, himmel, sonne, umgebung, kamera, HEIM, RATBLICK, orte, genug, aufstellen, licht: null, get uhr() { return uhr; }, get ich() { return ich; }, get stand() { return stand; } };
 
 /* ---------- Bild für Bild ---------- */
 const u = himmel.userData.u, sonnenort = V(), schief = V(.55, .25, -.45), warm = new T.Color('#ff9d5c');
@@ -242,28 +255,27 @@ let vorher = 0, zahl = 0, zaeh = 0, bilder = 0, seit = performance.now(); bild.s
   bild.render(szene, kamera); if (adresse.has('leistung')) { bilder++; if (t - seit > 1000) { $('messung').hidden = false; $('messung').textContent = `${Math.round(bilder * 1000 / (t - seit))} Bilder/s · ${bild.info.render.calls} Aufrufe · ${Math.round(bild.info.render.triangles / 1000)}k Dreiecke`; bilder = 0; seit = t; } } });
 
 /* ---------- Start ---------- */
-$('ton').onclick = () => { tonAn = !tonAn; $('ton').textContent = tonAn ? 'Ton an' : 'Ton aus'; $('ton').setAttribute('aria-pressed', tonAn); };
 $('buch').onclick = buch;
 const hilfe = () => new Promise(r => { const l = el('ul'); HILFE.forEach(t => l.append(el('li', '', t))); zeige('mitte', el('h2', '', 'So geht es'), l, reihe(knopf('Alles klar', r, 'haupt'))); fokus(); });
 $('hilfe').onclick = async () => { sperren(); await hilfe(); loslassen(); };
 async function beginnen(s) {
-  stand = s; if (ohne.includes('prolog')) stand.prolog = true; wer(stand.figur); hinstellen(ich, ...ORT.start, ...ORT.fernrohr); sperren(); tafel.hidden = true; const erst = !stand.prolog; if (phase() === 'ruhe' || phase() === 'frei') karlZurBank(); aussehen();
+  stand = s; if (ohne.includes('prolog')) stand.prolog = true; wer(stand.figur); hinstellen(ich, ...ORT.start, ...ORT.fernrohr); sperren(); tafel.hidden = true; const erst = !stand.prolog; aufstellen(); aussehen();
   if (erst) { await vorspann(K); stand.prolog = true; sichern(); aussehen(); kam.vor.copy(ich.vor); kam.fest = null; kam.neu = true; await hilfe(); } else sichern(); kam.vor.copy(ich.vor); kam.neu = true; await weiter(false);
 }
 function titel() {
-  const s = uhr; kam.fest = () => { const w = (uhr - s) * .06 + .6; return { p: V(Math.sin(w) * 40, 30, Math.cos(w) * 40), l: V(0, -3, 0), o: V(0, 1, 0), k: 5 }; }; const alt = laden();
-  const gehLos = () => { klang(523); figurWahl(); }, code = knopf(TITEL.code, () => { const f = el('input'); f.maxLength = 6; f.autocapitalize = 'characters'; f.autocomplete = 'off'; f.setAttribute('aria-label', TITEL.code); const fehl = el('p', 'antwort nein'), ab = () => { const n = ausMerkwort(f.value); if (n) { klang(523, 659); beginnen(n); } else fehl.textContent = BUCH.codeFalsch; }; f.onkeydown = e => { if (e.key === 'Enter') ab(); }; zeige('', el('h2', '', TITEL.code), f, fehl, reihe(knopf('Zurück', titel), knopf(TITEL.weiter, ab, 'haupt'))); f.focus(); });
-  const w = el('div', 'reihe'); if (alt?.prolog) w.append(knopf(TITEL.weiter, () => { klang(523); beginnen(alt); }, 'haupt'), knopf(TITEL.neu, gehLos)); else w.append(knopf(TITEL.start, gehLos, 'haupt')); w.append(code); const lehr = el('a', 'klein', 'Für Lehrkräfte'); lehr.href = 'lehrkraft.html'; zeige('', el('h1', '', TITEL.name), el('p', '', TITEL.satz), w, lehr);
+  kam.fest = titelflug(uhr); const alt = laden();
+  const gehLos = () => { figurWahl(); }, code = knopf(TITEL.code, () => { const f = el('input'); f.maxLength = 6; f.autocapitalize = 'characters'; f.autocomplete = 'off'; f.setAttribute('aria-label', TITEL.code); const fehl = el('p', 'antwort nein'), ab = () => { const n = ausMerkwort(f.value); if (n) { beginnen(n); } else fehl.textContent = BUCH.codeFalsch; }; f.onkeydown = e => { if (e.key === 'Enter') ab(); }; zeige('', el('h2', '', TITEL.code), f, fehl, reihe(knopf('Zurück', titel), knopf(TITEL.weiter, ab, 'haupt'))); f.focus(); });
+  const w = el('div', 'reihe'); if (alt?.prolog) w.append(knopf(TITEL.weiter, () => { beginnen(alt); }, 'haupt'), knopf(TITEL.neu, gehLos)); else w.append(knopf(TITEL.start, gehLos, 'haupt')); w.append(code); const lehr = el('a', 'klein', 'Für Lehrkräfte'); lehr.href = 'lehrkraft.html'; zeige('', el('h1', '', TITEL.name), el('p', '', TITEL.satz), w, lehr);
 }
 function figurWahl() {
   const paar = ['kindA', 'kindB'].map((k, i) => { const m = new Mensch(k); hinstellen(m, ORT.start[0] + (i ? .75 : -.75), ORT.start[1], ORT.start[0] + (i ? .5 : -.5), ORT.start[1] + 6); m.pose = 'Waving'; leute['wahl' + i] = m; return m; }); hinstellen(ich, 0, 14, 0, 10);
   const d = richtung(...ORT.start); kam.fest = { p: auf(richtung(ORT.start[0], ORT.start[1] + 4.6), 1.5), l: auf(d, .1), o: d, fov: 42, k: 4 }; kam.neu = true;
-  const w = el('div', 'wahl zwei'); ['kindA', 'kindB'].forEach(k => { const b = knopf(TITEL.figuren[k], () => { klang(523, 659); paar.forEach((m, i) => { szene.remove(m); delete leute['wahl' + i]; }); beginnen({ ...frisch(), figur: k }); }, 'haupt'); b.style.textAlign = 'center'; w.append(b); }); zeige('', el('h2', '', TITEL.wahl), w);
+  const w = el('div', 'wahl zwei'); ['kindA', 'kindB'].forEach(k => { const b = knopf(TITEL.figuren[k], () => { paar.forEach((m, i) => { szene.remove(m); delete leute['wahl' + i]; }); beginnen({ ...frisch(), figur: k }); }, 'haupt'); b.style.textAlign = 'center'; w.append(b); }); zeige('', el('h2', '', TITEL.wahl), w);
 }
 {
-  const s = adresse.get('start'); if (s && (s in STATIONEN || alleRaete.includes(s) || ['prolog', 'staunen', 'ruhe', 'frei'].includes(s))) {
-    const n = { ...frisch(), prolog: s !== 'prolog' }; if (alleRaete.includes(s) || s === 'ruhe' || s === 'frei') n.fertig = [...orte]; if (alleRaete.includes(s)) n.rate = raete.slice(0, raete.indexOf(s)); if (s === 'ruhe' || s === 'frei') n.rate = [...raete]; n.ruhe = s === 'frei';
-    beginnen(n).then(() => { if (s in STATIONEN) { const { d } = STELLE[s]() , [x, z] = karte(d); hinstellen(ich, x + 1.2, z + 1.2, x, z); if (!begehbar(ich.d)) hinstellen(ich, x - 1.2, z - .6, x, z); kam.vor.copy(ich.vor); kam.neu = true; } });
+  const s = adresse.get('start'); if (s && (s in STATIONEN || alleRaete.includes(s) || ['prolog', 'staunen', 'ruhe', 'frei', 'labor'].includes(s))) {
+    const n = { ...frisch(), prolog: s !== 'prolog' }; if (alleRaete.includes(s) || ['ruhe', 'frei', 'labor'].includes(s)) n.fertig = [...orte]; if (alleRaete.includes(s)) n.problem = s; if (['ruhe', 'frei', 'labor'].includes(s)) n.rate = raete.slice(0, 3); n.ruhe = s === 'frei' || s === 'labor';
+    beginnen(n).then(() => { if (s === 'labor') labor(K); if (s in STATIONEN) { const { d } = STELLE[s]() , [x, z] = karte(d); hinstellen(ich, x + 1.2, z + 1.2, x, z); if (!begehbar(ich.d)) hinstellen(ich, x - 1.2, z - .6, x, z); kam.vor.copy(ich.vor); kam.neu = true; } });
   } else titel();
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

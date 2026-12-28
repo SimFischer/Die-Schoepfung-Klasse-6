@@ -4,7 +4,7 @@ import { richtung, vogelRichtung } from './welt.js';
 import { PROLOG } from './inhalte.js';
 const ZAHL = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte'], mix = T.MathUtils.lerp;
 export async function vorspann(K, nochmal = false) {
-  const { welt: w, V, el, zeige, knopf, reihe, auftrag, klang, warte, tween, kam, himmel } = K, u = himmel.userData.u, schwarz = K.$('schwarz'), hain = w.hain.material.wuchs;
+  const { welt: w, V, el, zeige, knopf, reihe, auftrag, warte, tween, kam, himmel } = K, u = himmel.userData.u, schwarz = K.$('schwarz'), hain = w.hain.material.wuchs;
   K.sperren(); let ab = false; const alle = [...Object.values(K.leute), ...K.herde, K.ich], L = { sonne: 0, rund: 0, nah: 58, dreh: 0 };
   const heim = alle.map(f => [f, f.d.clone(), f.vor.clone()]);
   // Alles ist wüst und leer.
@@ -26,11 +26,11 @@ export async function vorspann(K, nochmal = false) {
   const licht0 = K.licht; K.licht = () => { licht0(); u.nacht.value = L.nacht ?? 0; K.sonne.intensity = L.sonne * (1 - .75 * (L.nacht ?? 0)); K.umgebung.intensity = L.rund * (1 - .6 * (L.nacht ?? 0)); };
   const waehle = i => new Promise(r => {
     const l = PROLOG.tage, andere = l.map((_, j) => j).filter(j => j > i).slice(0, 2); while (andere.length < 2) andere.push(i - 1 - andere.length); const hin = el('p', 'antwort nein'); hin.hidden = true; const wahl = el('div', 'wahl drei');
-    for (const j of K.mischen([i, ...andere])) { const b = knopf(l[j].titel, () => { if (j === i) { klang(523, 784); r(); } else { klang(262); b.disabled = true; hin.hidden = false; hin.textContent = j < i ? 'Das hat der Priester schon erzählt.' : l[i].tipp; } }); wahl.append(b); } zeige('', el('div', 'name', `Der ${ZAHL[i]} Tag`), auftrag(PROLOG.auftrag), wahl, hin); });
+    for (const j of K.mischen([i, ...andere])) { const b = knopf(l[j].titel, () => { if (j === i) { r(); } else { b.disabled = true; hin.hidden = false; hin.textContent = j < i ? 'Das hat der Priester schon erzählt.' : l[i].tipp; } }); wahl.append(b); } zeige('', el('div', 'name', `Der ${ZAHL[i]} Tag`), auftrag(PROLOG.auftrag), wahl, hin); });
   const erzaehlen = async () => {
     K.himmelstext(PROLOG.anfang[0]); K.$('himmelstext').classList.add('mitte'); await tafelKnopf(); if (ab) return; K.himmelstext(PROLOG.anfang[1]); await tafelKnopf();
     for (let i = 0; i < 7 && !ab; i++) {
-      if (i) { K.himmelstext(''); await waehle(i); if (ab) return; } const t = PROLOG.tage[i]; K.tafel.hidden = true; K.himmelstext(t.text[0]); if (!i) await warte(2.2); K.$('himmelstext').classList.toggle('mitte', !i); await effekt[i](); if (ab) return; K.$('himmelstext').classList.remove('mitte'); await warte(.5); K.himmelstext(''); klang(392, 523);
+      if (i) { K.himmelstext(''); await waehle(i); if (ab) return; } const t = PROLOG.tage[i]; K.tafel.hidden = true; K.himmelstext(t.text[0]); if (!i) await warte(2.2); K.$('himmelstext').classList.toggle('mitte', !i); await effekt[i](); if (ab) return; K.$('himmelstext').classList.remove('mitte'); await warte(.5); K.himmelstext(''); 
       const vers = t.gut ? PROLOG.kehrvers : t.schluss; await tafelWarten(el('div', 'name', `Der ${ZAHL[i]} Tag`), ...t.text.map(x => el('p', '', x)), ...(vers ? [el('p', 'kehrvers', vers)] : []));
     }
     for (const t of PROLOG.ende) { if (ab) return; await tafelWarten(el('p', '', t)); }

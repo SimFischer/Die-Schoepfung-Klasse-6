@@ -12,9 +12,10 @@ details{background:#fff;border:1px solid #d3dcd7;border-radius:8px;padding:10px 
 <body><main>
 <h1>Die Schöpfung: für Lehrkräfte</h1>
 <p><a href="./">Zum Spiel</a></p>
-<p>Die Kinder spielen am besten zu zweit an einem Gerät. Der Spielstand bleibt im Browser des Geräts. Mit dem vierstelligen Merkwort aus dem Reisebuch geht es auch an einem anderen Gerät weiter. Das Spiel sammelt keine Daten und braucht keine Anmeldung.</p>
+<p>Die Kinder spielen am besten zu zweit an einem Gerät. Der Spielstand bleibt im Browser des Geräts. Mit dem fünfstelligen Merkwort aus dem Reisebuch geht es auch an einem anderen Gerät weiter. Das Spiel sammelt keine Daten und braucht keine Anmeldung.</p>
 <h2>Aufbau</h2>
 <table id="aufbau"></table>
+<p>Beim Erde-Rat ist das erste Problem vorgegeben. Danach suchen sich die Kinder das nächste selbst aus. Nach drei gelösten Problemen kommt der siebte Tag, die übrigen sind freiwillig. Nach jedem Problem wählen die Kinder eine Mission für ihren eigenen Alltag.</p>
 <h2>Eigenen Link für die Klasse erstellen</h2>
 <p>Nehmen Sie das Häkchen weg, wenn ein Teil nicht vorkommen soll. Der Link passt sich an.</p>
 <div id="teile"></div>
@@ -30,15 +31,15 @@ details{background:#fff;border:1px solid #d3dcd7;border-radius:8px;padding:10px 
 <script type="module">
 import { STATIONEN, RAT, PROLOG, LABOR } from './inhalte.js';
 const $ = i => document.getElementById(i), el = (n, t, ...k) => { const e = document.createElement(n); if (t != null) e.textContent = t; e.append(...k); return e; };
-const RAETE = { fluss: 'Erde-Rat: Müll im Fluss', wiese: 'Erde-Rat: Die stille Wiese', wald: 'Erde-Rat: Der kahle Wald' };
-const WAS = { prolog: ['Vorspann: Die sieben Tage', '1. Mose 1: Die Kinder bringen die Tage in die richtige Reihenfolge und sehen die Welt entstehen.'], fernrohr: ['Fernrohr', 'Wie-Fragen und Warum-Fragen unterscheiden'], zeitweg: ['Zeitweg', 'Vom Urknall bis zum Menschen, in Metern ablaufen'], garten: ['Garten', '1. Mose 2 ordnen und mit 1. Mose 1 vergleichen'], theater: ['Theater', '1. Mose 1 als Antwort auf den Glauben in Babylon'], spiegel: ['Spiegelsee', 'Der Mensch als Ebenbild Gottes'], fluss: ['', 'Interessen anhören, begründen, entscheiden, Folgen nach einem Jahr sehen'], wiese: ['', 'Dasselbe mit Bienen und Blüten'], wald: ['', 'Dasselbe mit dem Wald, mit Blick 20 Jahre voraus'], ruhe: ['Der siebte Tag', 'Ruhe und ein eigener Vorsatz'], labor: ['Staunlabor (Extra)', 'Elemente verbinden, freiwillig'] };
+const RAETE = { fluss: 'Erde-Rat: Müll im Fluss', wiese: 'Erde-Rat: Die stille Wiese', wald: 'Erde-Rat: Der kahle Wald', schulweg: 'Erde-Rat: Der laute Schulweg', muellberg: 'Erde-Rat: Der Müllberg', nacht: 'Erde-Rat: Die viel zu helle Nacht' };
+const WAS = { prolog: ['Vorspann: Die sieben Tage', '1. Mose 1: Die Kinder bringen die Tage in die richtige Reihenfolge und sehen die Welt entstehen.'], fernrohr: ['Fernrohr', 'Wie-Fragen und Warum-Fragen unterscheiden'], zeitweg: ['Zeitweg', 'Vom Urknall bis zum Menschen, in Metern ablaufen'], garten: ['Garten', '1. Mose 2 ordnen und mit 1. Mose 1 vergleichen'], theater: ['Theater', '1. Mose 1 als Antwort auf den Glauben in Babylon'], spiegel: ['Spiegelsee', 'Der Mensch als Ebenbild Gottes'], fluss: ['', 'Interessen anhören, begründen, entscheiden, Folgen nach einem Jahr sehen'], wiese: ['', 'Dasselbe mit Bienen und Blüten'], wald: ['', 'Dasselbe mit dem Wald, mit Blick 20 Jahre voraus'], schulweg: ['', 'Zu Fuß, mit dem Rad oder mit dem Auto zur Schule'], muellberg: ['', 'Verpackungen und weggeworfene Pausenbrote'], nacht: ['', 'Strom sparen, Licht aus, Sterne sehen'], ruhe: ['Der siebte Tag', 'Ruhe und ein eigener Vorsatz'], labor: ['Staunlabor (Extra)', 'Kombinierspiel mit fünf Reisen: von Licht, Wasser, Erde und Luft bis zum Menschen, der bebaut und bewahrt'] };
 const name = k => WAS[k][0] || RAETE[k];
 $('aufbau').append(el('tr', null, el('th', 'Teil'), el('th', 'Worum es geht')), ...Object.keys(WAS).map(k => el('tr', null, el('td', name(k)), el('td', WAS[k][1]))));
 const basis = new URL('./', location.href).href, haken = {};
 for (const k of Object.keys(WAS).filter(k => k !== 'ruhe')) { const i = el('input'); i.type = 'checkbox'; i.checked = true; i.onchange = neu; haken[k] = i; $('teile').append(el('label', null, i, name(k))); }
 function neu() { const o = Object.keys(haken).filter(k => !haken[k].checked); $('link').value = basis + (o.length ? '?ohne=' + o.join(',') : ''); } neu();
 $('kopieren').onclick = async () => { try { await navigator.clipboard.writeText($('link').value); $('kopieren').textContent = 'Kopiert'; } catch { $('link').select(); $('kopieren').textContent = 'Jetzt Strg+C drücken'; } setTimeout(() => { $('kopieren').textContent = 'Link kopieren'; }, 2500); };
-for (const k of [...Object.keys(WAS).filter(k => k !== 'labor'), 'frei']) { const a = el('a', k === 'frei' ? 'Freies Spiel, alles geschafft' : name(k)); a.href = './?start=' + k; $('sprung').append(el('li', null, a)); }
+for (const k of [...Object.keys(WAS), 'frei']) { const a = el('a', k === 'frei' ? 'Freies Spiel, alles geschafft' : name(k)); a.href = './?start=' + k; $('sprung').append(el('li', null, a)); }
 const kasten = (t, ...k) => $('loesungen').append(el('details', null, el('summary', t), ...k)), liste = (l, n = 'ul') => el(n, null, ...l.map(t => el('li', t))), richtig = l => liste(l.filter(a => a[1]).map(a => a[0]));
 const S = STATIONEN, zwei = (r, l) => Object.entries(r).flatMap(([k, [t]]) => [el('h3', t), liste(l.filter(x => x[0] === k).map(x => x[1]))]);
 kasten(name('prolog'), liste(PROLOG.tage.map(t => t.titel), 'ol'));
@@ -51,6 +52,9 @@ const plan = (r, ...k) => k.map(x => RAT[r].plaene[x][0]).join(' + ');
 kasten(name('fluss'), el('p', `Gut wird es mit: ${plan('fluss', 'sammeln', 'markt')}. Der Zaun darf nicht stehen bleiben.`));
 kasten(name('wiese'), el('p', `Gut wird es mit: ${plan('wiese', 'streifen', 'ohnegift')}.`));
 kasten(name('wald'), el('p', `Gut wird es mit: ${plan('wald', 'pflanzen', 'grenze')}. Der Wald darf nicht gesperrt sein.`));
-kasten(name('labor'), liste(LABOR.rezepte.map(([a, b, c]) => `${a} + ${b} = ${c}`)));
+kasten(name('schulweg'), el('p', `Gut wird es mit: ${plan('schulweg', 'laufen', 'sicher')}. Das Autoverbot darf nicht gelten.`));
+kasten(name('muellberg'), el('p', `Gut wird es mit: ${plan('muellberg', 'dose', 'reste')}.`));
+kasten(name('nacht'), el('p', `Gut wird es mit: ${plan('nacht', 'aus', 'sensor')}. Die Straßenlampen dürfen nicht ganz fehlen.`));
+kasten(name('labor'), liste(LABOR.rezepte.map(([a, b, ...c]) => `${a} + ${b} = ${c.join(' und ')}`)));
 </script>
 </body></html>

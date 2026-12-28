@@ -9,11 +9,11 @@
 **Enthalten:**
 - Vorspann: die sieben Tage aus 1. Mose 1, vom schwarzen Bildschirm bis zum fertigen Planeten
 - fünf Orte: Fernrohr (Wie und Warum), Zeitweg, Garten (1. Mose 2), Theater (Babylon), Spiegelsee (Ebenbild)
-- Erde-Rat mit drei Problemen: Fluss, Wiese, Wald. Nach jeder Entscheidung sieht man, was ein Jahr später daraus geworden ist.
+- Erde-Rat mit sechs Problemen: Fluss, Wiese, Wald, Schulweg, Müllberg, helle Nacht. Drei gehören zum Spiel, die übrigen sind freiwillig. Nach jeder Entscheidung sieht man, was ein Jahr später daraus geworden ist.
 - Finale „Der siebte Tag“
-- Extras: Müll sammeln, Staunlabor, Reisebuch mit Merkwort
+- Extras: Müll sammeln, Staunlabor (Kombinierspiel mit 111 Dingen und fünf Reisen), Reisebuch mit Merkwort
 
-Auf dem iPad in Safari über „Teilen“ und „Zum Home-Bildschirm“ als App ablegen. Nach dem ersten Laden läuft das Spiel auch ohne Internet.
+Auf dem iPad in Safari über „Teilen“ und „Zum Home-Bildschirm“ als App ablegen. Nach dem ersten Laden läuft das Spiel auch ohne Internet. Das Spiel hat keinen Ton.
 
 ## Starten
 Doppelklick auf `start.cmd`, der Browser öffnet sich. Das schwarze Fenster offen lassen. Ein Doppelklick auf `index.html` reicht nicht. Für iPads braucht es GitHub Pages: alle Dateien dieses Ordners in ein Repository legen und Pages einschalten.
@@ -21,7 +21,7 @@ Doppelklick auf `start.cmd`, der Browser öffnet sich. Das schwarze Fenster offe
 ## Zusätze zur Adresse
 | Zusatz | Wirkung |
 |---|---|
-| `?ohne=garten,wiese` | lässt Teile weg: `prolog`, `fernrohr`, `zeitweg`, `garten`, `theater`, `spiegel`, `fluss`, `wiese`, `wald`, `labor` |
+| `?ohne=garten,wiese` | lässt Teile weg: `prolog`, `fernrohr`, `zeitweg`, `garten`, `theater`, `spiegel`, `fluss`, `wiese`, `wald`, `schulweg`, `muellberg`, `nacht`, `labor` |
 | `?start=wald` | springt direkt zu einem Teil, zusätzlich `staunen`, `ruhe`, `frei` |
 | `?leistung` | zeigt die Bilder pro Sekunde |
 

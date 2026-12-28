@@ -55,3 +55,8 @@ input{font:700 26px ui-monospace,Consolas,monospace;letter-spacing:.15em;text-tr
 .labor button{padding:6px 4px;font-size:15px;line-height:1.2}.labor .zeichen{display:block;font-size:30px;line-height:1.25}.labor button[aria-pressed=true]{background:#e2f1e6;border-color:var(--gruen)}.labor .neu{border-color:#e0a22f;background:#fff4d6}
 @media(max-width:640px){.buch,.wahl.drei{grid-template-columns:1fr}}
 @media(max-height:620px){.kehrvers,.merksatz{font-size:18px}.satz b{font-size:20px}}
+
+.ziele{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px}.ziele b{margin-right:6px}.ziele span{border:2px dashed var(--rand);border-radius:99px;padding:2px 12px;font-size:16px}.ziele .da{border-style:solid;border-color:var(--gruen);background:#e2f1e6}
+.gruppen{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#tafel .gruppen button{padding:5px 12px;min-height:40px;font-size:16px}.gruppen button[aria-pressed=true]{background:var(--gruen);color:#fff;border-color:var(--gruen)}
+.labor .sorge{border-color:#b5482f;background:#fdeae4}.labor .heil{border-color:var(--gruen)}.werkstatt .labor{height:38dvh;max-height:38dvh}.werkstatt .fund{min-height:52px;margin-bottom:8px!important}
+.werkstatt .labor{grid-auto-rows:minmax(76px,max-content)}

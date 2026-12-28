@@ -1,5 +1,5 @@
 /* Macht das Spiel nach dem ersten Laden auch ohne Internet spielbar. Mit Internet kommt immer die neueste Fassung. */
-const LAGER = 'schoepfung-6-v1', DATEIEN = ['./', 'index.html', 'lehrkraft.html', 'stil.css', 'inhalte.js', 'spiel.js', 'prolog.js', 'stationen.js', 'rat.js', 'labor.js', 'welt.js', 'figuren.js', 'vendor/three.js', 'modelle/figuren.glb', 'modelle/tiere.glb', 'manifest.webmanifest', 'bilder/symbol-180.png', 'bilder/symbol-192.png', 'bilder/symbol-512.png'];
+const LAGER = 'schoepfung-6-v2', DATEIEN = ['./', 'index.html', 'lehrkraft.html', 'stil.css', 'inhalte.js', 'spiel.js', 'prolog.js', 'stationen.js', 'rat.js', 'labor.js', 'welt.js', 'figuren.js', 'vendor/three.js', 'modelle/figuren.glb', 'modelle/tiere.glb', 'manifest.webmanifest', 'bilder/symbol-180.png', 'bilder/symbol-192.png', 'bilder/symbol-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('schoepfung-6-') && k !== LAGER).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

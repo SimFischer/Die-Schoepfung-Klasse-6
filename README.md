@@ -12,6 +12,7 @@
 - Erde-Rat mit sechs Problemen: Fluss, Wiese, Wald, Schulweg, Müllberg, helle Nacht. Drei gehören zum Spiel, die übrigen sind freiwillig. Nach jeder Entscheidung sieht man, was ein Jahr später daraus geworden ist.
 - Finale „Der siebte Tag“
 - Extras: Müll sammeln, zwölf Tiere entdecken und benennen (1. Mose 2), Staunlabor (Kombinierspiel mit 123 Dingen, fünf Reisen, Staunfragen und eigenen Erfindungen), Reisebuch mit Merkwort
+- Der Laborplanet: Alle Entdeckungen erscheinen dort. Wer eine bekannte Mischung wiederholt, bekommt das Ding noch einmal dazu. Unter „Planet gestalten“ stellen die Kinder ihre Entdeckungen selbst hin, um oder weg.
 - Euer Garten: den Planeten selbst bepflanzen und mit stapelbaren Blöcken bebauen. Wilde Tiere ziehen ein, wenn ihr Lebensraum stimmt, und lassen sich danach auch selbst hinsetzen.
 - Freischalten: Gesammelter Müll, besuchte Orte, gelöste Probleme und entdeckte Tiere bringen neue Kleidung, Begleiter und Bauteile. Die Bedingungen stehen in `inhalte.js` (`KISTE` und `GARTEN.ab`).
 - Steuerung für das quer liegende iPad: links ein Steuerpad zum Laufen und Schwimmen, rechts mit dem Daumen umsehen. Antippen geht weiterhin.

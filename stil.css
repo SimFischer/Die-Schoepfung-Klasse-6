@@ -197,3 +197,4 @@ body:has(#lehre) #meldung{top:196px}
 .erfindung{display:flex;justify-content:center;align-items:center;gap:14px;font-size:34px}.erfindung .bildchen{font-size:96px}
 @media(prefers-reduced-motion:reduce){.mix *,.mix,.faecher2 *,.schrank button,#entdeckt *,.tisch .satz{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 #tafel .faecher2 .lang{font-size:13px}
+#knoepfe #rad .bild{background:#a5e0c0}#knoepfe #rad[aria-pressed=true] .bild{background:#ffd34d}

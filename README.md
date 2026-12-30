@@ -15,7 +15,9 @@
 - Euer Garten: den Planeten selbst bepflanzen und mit stapelbaren Blöcken bebauen. Wilde Tiere ziehen ein, wenn ihr Lebensraum stimmt, und lassen sich danach auch selbst hinsetzen.
 - Freischalten: Gesammelter Müll, besuchte Orte, gelöste Probleme und entdeckte Tiere bringen neue Kleidung, Begleiter und Bauteile. Die Bedingungen stehen in `inhalte.js` (`KISTE` und `GARTEN.ab`).
 - Steuerung für das quer liegende iPad: links ein Steuerpad zum Laufen und Schwimmen, rechts mit dem Daumen umsehen. Antippen geht weiterhin.
-- Geschenke: Neues wird als Geschenk ausgepackt und kann sofort ausprobiert werden. Eine kurze Übung führt ins Gärtnern ein: drei Blumen pflanzen, Schmetterlinge anlocken, Blöcke stapeln.
+- Fahrrad (ab 12 Müllteilen) und Ruderboot (am Steg): schneller unterwegs ohne Motor. Vom Boot aus springen Wale und Delfine.
+- Inseln: beim Gärtnern im Meer aufschütten, mit dem Boot hinfahren, bepflanzen und bebauen.
+- Geschenke: Es gibt sie nur an wenigen Etappen (6, 12, 18 und 24 Müllteile, 4, 8 und 12 Tiere, 1, 3 und 5 Orte). Neues wird als Geschenk ausgepackt und kann sofort ausprobiert werden. Eine kurze Übung führt ins Gärtnern ein: drei Blumen pflanzen, Schmetterlinge anlocken, Blöcke stapeln.
 - Tutorial zum Mitmachen: laufen, umsehen, Müll sammeln, erste Aufgabe finden
 - Tauchgang am Steg im Süden: selbst durchs Riff schwimmen, acht Meerestiere finden, Plastik bergen, eine Schildkröte befreien und mit Delfinen schwimmen, passend zum fünften Tag
 

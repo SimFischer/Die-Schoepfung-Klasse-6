@@ -102,11 +102,13 @@ export class Mensch extends Wesen {
     k.add(kn.root); kn.root.add(kn['leg-left'], kn['leg-right'], kn.torso); kn.torso.add(kn['arm-left'], kn['arm-right'], kn.head); k.updateMatrixWorld(true);
     const m = new T.SkinnedMesh(koerper(plan), stoff), sk = new T.Skeleton(KNOCHEN.map(n => kn[n])); m.bind(sk, new T.Matrix4()); m.castShadow = true; m.frustumCulled = false; k.add(m);
     if (plan.stuhl) { const s = new T.Mesh(koerper({ nimm: 'wheelchair' }), stoff); s.castShadow = true; k.add(s); }
-    const i = new T.Group(); i.scale.setScalar(plan.mass); i.add(k); this.add(i); this.hoehe = (plan.stuhl ? .68 : .77) * plan.mass; this.kopf = kn.head; this.kopfUmkehr = sk.boneInverses[KNOCHEN.indexOf('head')];
+    const i = new T.Group(); i.scale.setScalar(plan.mass); i.add(k); this.add(i); this.innen = i; this.leib = k; this.kn = kn; this.mass = plan.mass; this.hoehe = (plan.stuhl ? .68 : .77) * plan.mass; this.kopf = kn.head; this.kopfUmkehr = sk.boneInverses[KNOCHEN.indexOf('head')];
     this.bewegen(bewegungen(!!plan.stuhl), k); if (plan.rucksack) { const r = new T.Group(); r.applyMatrix4(sk.boneInverses[KNOCHEN.indexOf('torso')]); r.add(TASCHEN[plan.tasche] ? stueck(TASCHEN[plan.tasche]()) : rucksack(plan.rucksack)); kn.torso.add(r); }
     const hut = HUETE[plan.strohhut ? 'strohhut' : plan.hut]; if (hut) { const h = stueck(hut()); if (['strohhut', 'forscher', 'kappe', 'sterne'].includes(plan.hut)) { h.position.y = plan.hut === 'strohhut' ? .035 : .045; h.scale.set(1.12, 1, 1.12); } const g = new T.Group(); g.applyMatrix4(this.kopfUmkehr); g.add(h); kn.head.add(g); }
     if (plan.stuhl) { const b = new T.Box3().setFromObject(k.children[2]); k.position.y = -b.min.y; }
   }
+  /** Auf dem Fahrrad (this.faehrt) bestimmen die Pedale die Haltung, sonst die Bewegungen der Vorlage. */
+  schritt(dt) { if (this.merkt) { for (const [b, p, q, s] of this.merkt) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); } this.leib.position.set(0, 0, 0); this.innen.rotation.z = 0; this.merkt = null; } super.schritt(dt); if (this.faehrt) { this.merkt = Object.values(this.kn).map(b => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]); this.faehrt.sitzen(this.kn, this.leib, this.innen); } }
   /** Gibt den Speicher der Grafikkarte frei. */
   weg() { this.traverse(o => o.geometry?.dispose()); }
 }

@@ -5,7 +5,7 @@ import { modelleLaden, Mensch, Tier } from './figuren.js';
 import { steuerpad } from './steuer.js';
 import { ZEICHEN, geschenkBild } from './zeichen.js';
 import { bildchen } from './bilder.js';
-import { TITEL, HILFE, UEBUNG, ZIELE, STATIONEN, RAT, RUHE, SAMMELN, BUCH, LABOR, PROLOG, TIERE, GARTEN, RIFF, KISTE } from './inhalte.js';
+import { TITEL, HILFE, UEBUNG, ZIELE, STATIONEN, RAT, RUHE, SAMMELN, BUCH, LABOR, PROLOG, TIERE, GARTEN, RIFF, KISTE, RAD, BOOT } from './inhalte.js';
 import { kiste } from './kiste.js';
 import { vorspann } from './prolog.js';
 import { stationen } from './stationen.js';
@@ -14,6 +14,8 @@ import { labor } from './labor.js';
 import { kleintiere, tierLeben, einzeln } from './kleintiere.js';
 import { garten } from './gestalten.js';
 import { tauchen, steg } from './tauchen.js';
+import { fahrrad } from './fahrrad.js';
+import { ruderboot, springer, tief } from './boot.js';
 import { uebung } from './uebung.js';
 import { passt, aufschliessen } from './schloss.js';
 
@@ -21,10 +23,12 @@ const $ = i => document.getElementById(i), tafel = $('tafel'), V = (x = 0, y = 0
 const SPEICHER = 'schoepfung-6', ohne = (adresse.get('ohne') ?? '').split(','), probe0 = adresse.has('start');
 export const alleRaete = ['fluss', 'wiese', 'wald', 'schulweg', 'muellberg', 'nacht'];
 const orte = Object.keys(STATIONEN).filter(k => !ohne.includes(k)), raete = alleRaete.filter(k => !ohne.includes(k));
-const frisch = () => ({ figur: 'kindA', prolog: ohne.includes('prolog'), fertig: [], rate: [], problem: null, mission: {}, begonnen: false, gehoert: [], z: {}, jahr: 0, muell: [], labor: [], tiere: [], namen: {}, garten: [], gaeste: [], erfunden: [], quatsch: [], reisen: 0, riff: [], ruhe: false, geuebt: false, look: {}, tauch: [], gesehen: [], kloetze: [], geschenke: [], ausgepackt: false, beetGeuebt: null });
+const frisch = () => ({ figur: 'kindA', prolog: ohne.includes('prolog'), fertig: [], rate: [], problem: null, mission: {}, begonnen: false, gehoert: [], z: {}, jahr: 0, muell: [], labor: [], tiere: [], namen: {}, garten: [], gaeste: [], erfunden: [], quatsch: [], reisen: 0, riff: [], ruhe: false, geuebt: false, look: {}, tauch: [], gesehen: [], kloetze: [], geschenke: [], ausgepackt: false, beetGeuebt: null, inseln: [], boot: null, r: R });
+/** Gärten von kleineren Planeten: Was beieinander stand, bleibt gleich nah beieinander. */
+const umziehenAuf = s => { const f = (s.r ?? 30) / R; s.r = R; if (f === 1) return s; const mitten = []; for (const e of [...s.garten ?? [], ...s.kloetze ?? []]) { if (!Array.isArray(e)) continue; let m = mitten.find(m => Math.hypot(m[0] - e[1], m[1] - e[2]) < 4); if (!m) mitten.push(m = [e[1], e[2]]); e[1] = m[0] + (e[1] - m[0]) * f; e[2] = m[1] + (e[2] - m[1]) * f; } return s; };
 let stand = frisch();
 const sichern = () => { if (!probe0) try { localStorage.setItem(SPEICHER, JSON.stringify(stand)); } catch { /* privater Modus */ } };
-const laden = () => { try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (!Array.isArray(s?.fertig)) return null; if (s.begonnen && !s.problem) s.problem = ['fluss', 'wiese', 'wald'].find(k => !s.rate.includes(k)); return { ...frisch(), gesehen: null, ...s }; } catch { return null; } };
+const laden = () => { try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (!Array.isArray(s?.fertig)) return null; if (s.begonnen && !s.problem) s.problem = ['fluss', 'wiese', 'wald'].find(k => !s.rate.includes(k)); return { ...frisch(), gesehen: null, ...umziehenAuf(s) }; } catch { return null; } };
 const offen = () => orte.filter(k => !stand.fertig.includes(k)), problem = () => raete.includes(stand.problem) && !stand.rate.includes(stand.problem) ? stand.problem : null, uebrig = () => raete.filter(k => !stand.rate.includes(k));
 /** Nach drei gelösten Problemen darf der siebte Tag kommen. Die übrigen sind freiwillig. */
 const genug = () => raete.length - uebrig().length >= Math.min(3, raete.length);
@@ -48,7 +52,8 @@ let welt; try { await modelleLaden(); welt = weltBauen(); szene.add(welt.welt); 
 /* ---------- Figuren ---------- */
 const q0 = new T.Quaternion(), m0 = new T.Matrix4(), rechts = V();
 const tangente = (v, o) => v.addScaledVector(o, -v.dot(o)).normalize();
-function ausrichten(f, dt = 9) { rechts.crossVectors(f.d, f.vor).normalize(); m0.makeBasis(rechts, f.d, f.vor); q0.setFromRotationMatrix(m0); f.quaternion.slerp(q0, Math.min(1, dt * 10)); f.position.copy(f.d).multiplyScalar(R + boden(f.d) + (f.lift ?? 0)); }
+let ich, imBoot = false;
+function ausrichten(f, dt = 9) { rechts.crossVectors(f.d, f.vor).normalize(); m0.makeBasis(rechts, f.d, f.vor); q0.setFromRotationMatrix(m0); f.quaternion.slerp(q0, Math.min(1, dt * 10)); f.position.copy(f.d).multiplyScalar(R + (f === ich && imBoot ? Math.sin(uhr * 1.7) * .035 + .05 : boden(f.d)) + (f.lift ?? 0)); }
 function hinstellen(f, x, z, nachX, nachZ) { f.d = richtung(x, z); f.vor = tangente(richtung(nachX, nachZ).sub(f.d), f.d); ausrichten(f); if (!f.parent) szene.add(f); const o = hindernisse.find(o => o.f === f); if (o) o.d = f.d; return f; }
 const setzen = (f, d, v) => { f.d = d; f.vor = v; ausrichten(f); const o = hindernisse.find(o => o.f === f); if (o) o.d = d; };
 const drehenZu = (f, d) => { f.vor = tangente(d.clone().sub(f.d), f.d); };
@@ -65,7 +70,7 @@ const fuchs = herde[4];
 // Lachse springen im Fluss, ein Steg führt zum Tauchen.
 for (const f of welt.fische) { f.geometry = new T.BufferGeometry(); const l = new Tier('lachs'); l.scale.setScalar(1.25); f.add(l); f.lachs = l; }
 const STEG = [-3.4, 18.3]; if (!ohne.includes('riff')) { const s = steg(), d = richtung(...STEG), v = tangente(richtung(-3.8, 21).sub(d), d); s.position.copy(d).multiplyScalar(R - .1); s.quaternion.setFromRotationMatrix(m0.makeBasis(V().crossVectors(d, v), d, v)); welt.gebaut.add(s); }
-let ich; const wer = k => { const alt = ich; ich = new Mensch(k, stand.look); if (alt) { alt.weg(); szene.remove(alt); ich.d = alt.d; ich.vor = alt.vor; ausrichten(ich); szene.add(ich); } else hinstellen(ich, ...ORT.start, ...ORT.fernrohr); }; wer('kindA');
+const wer = k => { const alt = ich; ich = new Mensch(k, stand.look); if (alt) { alt.weg(); szene.remove(alt); ich.d = alt.d; ich.vor = alt.vor; ausrichten(ich); szene.add(ich); } else hinstellen(ich, ...ORT.start, ...ORT.fernrohr); }; wer('kindA');
 
 /* ---------- Leben auf dem Planeten ---------- */
 const kleine = kleintiere(welt.gebaut, welt.meer); let tierPause = 0, fundZeit = 0;
@@ -109,6 +114,7 @@ function ziele() {
   if (lehre && !lehre.aufgabe) return lehre.ziel ? [lehre.ziel] : []; if (lehre) return zieleAlle().filter(t => !t.bonus); return zieleAlle();
 }
 function zieleAlle() {
+  if (imBoot) return ufer(ich.d, 5) ? [{ id: 'land', d: ich.d, h: 99, nah: 1, knopf: BOOT.aus, tun: aussteigen, bonus: true }] : [];
   const p = phase(), l = [], ort = (k, bonus) => l.push({ id: k + (bonus ? '+' : ''), nah: 1.9, knopf: STATIONEN[k].knopf, tun: () => besuch(k), bonus, ...STELLE[k]() });
   if (p === 'staunen') offen().forEach(k => ort(k)); if (p === 'frei') orte.forEach(k => ort(k, true));
   if (p === 'stimmen') { const s = RAT[problem()].stimmen; for (const k in s) if (!stand.gehoert.includes(k)) l.push({ id: k, d: leute[k].d, h: leute[k].hoehe + .35, knopf: s[k].knopf, nah: k === 'hirsch' ? 2.4 : 1.8, tun: () => stimme(K, problem(), k) }); }
@@ -116,6 +122,7 @@ function zieleAlle() {
   if (['waehlen', 'ruhe', 'frei'].includes(p) && uebrig().length && !offen().length) l.push({ id: 'mehr', d: richtung(...ORT.rat), h: 1.6, knopf: RAT.waehlen.knopf, nah: 2.9, bonus: p !== 'waehlen', tun: async () => { sperren(); const k = await waehle(p !== 'waehlen'); if (k) await beginne(k); loslassen(); } });
   if (p === 'ruhe') l.push({ id: 'ruhe', d: richtung(...ORT.bank), h: 1.5, knopf: RUHE.knopf, nah: 2.1, tun: ruhe });
   if (!ohne.includes('riff') && stand.prolog) l.push({ id: 'riff', d: richtung(STEG[0] + .1, STEG[1] - .9), h: 2.3, knopf: RIFF.knopf, nah: 1.9, bonus: true, tun: () => tauchen(K) });
+  if (boot?.visible && stand.prolog) l.push({ id: 'boot', d: bootD, h: 1.9, knopf: BOOT.ein, nah: 5.6, bonus: true, tun: einsteigen });
   if (!ohne.includes('labor')) l.push({ id: 'labor', d: richtung(...ORT.labor), h: 3.9, knopf: LABOR.knopf, nah: 3, bonus: true, tun: () => labor(K) }); return l;
 }
 
@@ -126,14 +133,14 @@ const tween = (s, f) => new Promise(r => laeufer.push({ von: uhr, s, f, r }));
 
 /* ---------- Kamera ---------- */
 let lehre = null, gezogen = 0; const kam = { vor: tangente(richtung(...ORT.fernrohr).sub(ich.d), ich.d.clone()), neig: .5, dist: 6.6, fest: null, p: V(), l: V(), o: V(0, 1, 0), fov: 50, neu: true };
-const ueberBoden = (p, x = .5) => { const n = p.clone().normalize(), m = R + boden(n) + x; if (p.length() < m) p.setLength(m); return p; };
+const ueberBoden = (p, x = .5) => { const n = p.clone().normalize(), m = R + Math.max(0, boden(n)) + x; if (p.length() < m) p.setLength(m); return p; };
 function kameraSchritt(dt) {
   let p, l, o, fov = 50, k = 5; kam.ohneMich = kam.baeume = false; if (kam.fest) ({ p, l, o, fov = 50, k = 2.6, ohneMich: kam.ohneMich = false, baeume: kam.baeume = false } = typeof kam.fest === 'function' ? kam.fest() : kam.fest);
-  else { tangente(kam.vor, ich.d); o = ich.d; l = ich.d.clone().multiplyScalar(R + boden(ich.d) + 1.05); if (beet.offen) l.addScaledVector(kam.vor, -.24 * kam.dist); p = ueberBoden(l.clone().addScaledVector(kam.vor, -Math.cos(kam.neig) * kam.dist).addScaledVector(o, Math.sin(kam.neig) * kam.dist)); k = 7; }
+  else { tangente(kam.vor, ich.d); o = ich.d; if (faehrt()) fov += schwung * .55; l = ich.d.clone().multiplyScalar(R + (imBoot ? .1 : boden(ich.d)) + 1.05); if (beet.offen) l.addScaledVector(kam.vor, -.24 * kam.dist); p = ueberBoden(l.clone().addScaledVector(kam.vor, -Math.cos(kam.neig) * kam.dist).addScaledVector(o, Math.sin(kam.neig) * kam.dist)); k = 7; }
   const a = kam.neu ? 1 : 1 - Math.exp(-dt * k); kam.neu = false; kam.p.lerp(p, a); kam.l.lerp(l, a); kam.o.lerp(o, a).normalize(); kam.fov += (fov - kam.fov) * a;
   kamera.position.copy(kam.p); kamera.up.copy(kam.o); kamera.lookAt(kam.l); if (Math.abs(kamera.fov - kam.fov) > .01) { kamera.fov = kam.fov; kamera.updateProjectionMatrix(); }
 }
-const auf = (d, h) => d.clone().multiplyScalar(R + boden(d) + h);
+const auf = (d, h) => d.clone().multiplyScalar(R + (imBoot ? Math.max(0, boden(d)) : boden(d)) + h);
 /** Nahaufnahme: schaut eine Figur von vorn an. Das Gesicht bleibt über der Tafel. */
 function nah(f, weit = 3.4) { const h = f.hoehe, s = V().crossVectors(f.d, f.vor).normalize(); let q = .3;
   // Seite suchen, von der aus nichts im Bild steht
@@ -141,11 +148,11 @@ function nah(f, weit = 3.4) { const h = f.hoehe, s = V().crossVectors(f.d, f.vor
   const p = ueberBoden(auf(f.d, h * .8 + .35).addScaledVector(f.vor, weit).addScaledVector(s, weit * q)); return { p, l: auf(f.d, h * .8 - weit * .2), o: f.d, fov: 45, ohneMich: f !== ich }; }
 
 /* ---------- Laufen ---------- */
-const pad = steuerpad(); pad.daumen($('tun'));
+const pad = steuerpad(); pad.daumen($('tun')); pad.daumen($('rad'));
 let schlupf = 1, umweg = 0, halte = 0, weg = [], danach = null, frei = false, steckt = 0; const tasten = new Set(), achse = V(), probe = V();
-const geht = d => begehbar(d) && !hindernisse.some(o => o.weg !== true && o.d.distanceTo(d) * R < o.r * schlupf + (schlupf < 1 ? 0 : .24) && o.d.distanceTo(d) < o.d.distanceTo(ich.d));
+const geht = d => imBoot ? tief(d) : begehbar(d) && !hindernisse.some(o => o.weg !== true && o.d.distanceTo(d) * R < o.r * schlupf + (schlupf < 1 ? 0 : .24) && o.d.distanceTo(d) < o.d.distanceTo(ich.d));
 /** Sucht auf einem Raster (halbe Meter) den kürzesten Weg um Wasser, Häuser und Bäume. Ganz im Süden geht es geradeaus. */
-const SCHRITT = .4, MITTE = 88, BREIT = MITTE * 2 + 1;
+const SCHRITT = .32, MITTE = 110, BREIT = MITTE * 2 + 1;
 let versuche = 0;
 /** Liegt das Ziel in einem Hindernis oder im Wasser, gilt der nächste freie Platz davor. */
 function freiesZiel(d) {
@@ -153,7 +160,7 @@ function freiesZiel(d) {
   const a = tangente(V(.31, .2, 1), d), b = V().crossVectors(d, a); for (let r = .25; r < 4; r += .25) { let best = null, w = 1e9; for (let i = 0; i < 16; i++) { const g = i * Math.PI / 8, v = d.clone().addScaledVector(a, Math.cos(g) * r / R).addScaledVector(b, Math.sin(g) * r / R).normalize(), l = v.distanceTo(ich.d); if (l < w && gut(v)) { best = v; w = l; } } if (best) return best; } return d;
 }
 let naeher = 1e9, seitNaeher = 0;
-function gehe(d, neu = true) { d = freiesZiel(d); naeher = 1e9; seitNaeher = 0; if (neu) versuche = 0; for (schlupf of [1, .5, .1]) if (suche(d)) return; } // Ist alles zugestellt, darf man sich zwischen den Dingen durchquetschen.
+function gehe(d, neu = true) { if (imBoot) { weg = [d]; naeher = 1e9; seitNaeher = steckt = halte = 0; schlupf = 1; if (neu) versuche = 0; return; } d = freiesZiel(d); naeher = 1e9; seitNaeher = 0; if (neu) versuche = 0; for (schlupf of [1, .5, .1]) if (suche(d)) return; } // Ist alles zugestellt, darf man sich zwischen den Dingen durchquetschen.
 function suche(d) {
   danach = null; weg = [d]; steckt = halte = 0; if (d.y < -.2 || ich.d.y < -.2) return true;
   const ort = i => richtung((i % BREIT - MITTE) * SCHRITT, ((i / BREIT | 0) - MITTE) * SCHRITT), feld = v => { const [x, z] = karte(v); return Math.round(x / SCHRITT) + MITTE + (Math.round(z / SCHRITT) + MITTE) * BREIT; };
@@ -169,12 +176,34 @@ function suche(d) {
   weg = []; let von = ich.d; for (let i = 0; i < p.length;) { let w = i; for (let n = Math.min(p.length - 1, i + 24); n > i; n--) if (gerade(von, p[n])) { w = n; break; } weg.push(von = p[w]); i = w + 1; }
   return true;
 }
+/* ---------- Fahrrad ---------- */
+let radelt = false, rad = null, schwung = 0; const radVor = V(), radFrei = () => stand.prolog && !kleider.rest(RAD.ab);
+function radeln(an) { radelt = an && radFrei(); if (radelt && !stand.geradelt) { stand.geradelt = true; sichern(); } radKnopf(); }
+function radKnopf() { const b = $('rad'); b.hidden = !radFrei() || imBoot; b.classList.toggle('neu', !stand.geradelt); b.setAttribute('aria-pressed', radelt); b.querySelector('.wort').textContent = radelt ? RAD.ab1 : RAD.auf; }
+/* ---------- Boot ---------- */
+let boot = null, bootD = null, springen = null; const bootVor = V();
+/** Freier Platz am Ufer in der Nähe */
+function ufer(d, weit = 5.5, hoch = 0) { const a = tangente(V(.31, .2, 1), d), b = V().crossVectors(d, a); for (let r = .8; r < weit; r += .4) for (let i = 0; i < 20; i++) { const v = d.clone().addScaledVector(a, Math.cos(i * .314) * r / R).addScaledVector(b, Math.sin(i * .314) * r / R).normalize(); if (begehbar(v) && boden(v) > hoch && !hindernisse.some(o => o.weg !== true && o.d.distanceTo(v) * R < o.r + .3)) return v; } return null; }
+function bootStellen() { if (ohne.includes('riff')) return; if (!boot) { boot = ruderboot(); szene.add(boot); springen = springer(szene, gross => { const k = gross ? 'wal' : 'delfin'; if (stand.springer?.includes(k)) return; (stand.springer ??= []).push(k); sichern(); fund(...BOOT[k], null, 9, '', gross ? 'Wal' : 'Delfin'); }); }
+  imBoot = false; ich.faehrt = null; const s = stand.boot && richtung(...stand.boot); bootD = s && tief(s) && ufer(s) ? s : null; for (let r = 1; !bootD && r < 9; r += .3) for (let i = -6; i <= 6 && !bootD; i++) { const d = richtung(STEG[0] + 1.6 + Math.sin(i * .25) * r, STEG[1] + Math.cos(i * .25) * r); if (tief(d) && ufer(d)) bootD = d; }
+  if (!bootD) { boot.visible = false; return; } boot.visible = true; bootVor.copy(tangente(bootD.clone().sub(ufer(bootD)), bootD)); }
+function einsteigen() { imBoot = true; if (begleiter) fuchs.visible = false; if (freund) freund.visible = false; weg = []; danach = null; ich.d.copy(bootD); ich.vor.copy(bootVor); kam.vor.copy(bootVor); kam.neu = true; zielText(); }
+function aussteigen() { const v = ufer(ich.d, 7, .42) ?? ufer(ich.d); if (!v) return; imBoot = false; if (begleiter) fuchs.visible = true; bootD = ich.d.clone(); bootVor.copy(ich.vor); stand.boot = karte(bootD).map(w => Math.round(w * 100) / 100); sichern(); ich.vor.copy(tangente(v.clone().sub(ich.d), v)); ich.d.copy(v); ich.faehrt = null; weg = []; kam.neu = true; zielText(); }
+function bootSchritt(dt) { if (!boot?.visible) return; if (imBoot) { ich.faehrt = boot; bootD.copy(ich.d); } const k = imBoot ? radVor.cross(ich.vor).dot(ich.d) / Math.max(dt, .001) : 0; if (imBoot) { radVor.copy(ich.vor); bootVor.copy(ich.vor); } boot.schritt(dt, imBoot ? ich.tempo : 0, k); rechts.crossVectors(bootD, bootVor).normalize(); boot.quaternion.setFromRotationMatrix(m0.makeBasis(rechts, bootD, bootVor)); boot.rotateZ(-boot.neigung()); boot.position.copy(bootD).multiplyScalar(R + Math.sin(uhr * 1.7) * .035 + .05); springen.schritt(dt, imBoot && frei && !beet.offen && !fundZeit, ich.d, kam.vor); }
+const faehrt = () => !imBoot && radelt && frei && !beet.offen && !ich.lift;
+/** Beim Reden und Rätseln steht das Rad neben der Figur, beim Gärtnern ist es weg. */
+function radSchritt(dt) {
+  if (imBoot) { if (rad) rad.visible = false; schwung = 0; return; }
+  if (!radelt) { if (ich.faehrt) ich.faehrt = null; if (rad) rad.visible = false; schwung = 0; return; }
+  rad ??= fahrrad(); if (rad.parent !== ich.innen) ich.innen.add(rad); const f = faehrt(); rad.visible = f || !beet.offen && !ich.lift && ich.tempo < .1 && ich.pose !== 'sit'; if (!f || ich.tempo < .1) schwung = Math.min(schwung, 3);
+  const k = f ? radVor.cross(ich.vor).dot(ich.d) / Math.max(dt, .001) : 0; radVor.copy(ich.vor); rad[f ? 'fahren' : 'stehen'](); rad.schritt(dt, f ? ich.tempo : 0, ich.mass, k); ich.faehrt = f ? rad : null;
+}
 function laufen(dt) {
   let w = null, kraft = 1; const v = V(), hand = tasten.size || pad.kraft > 0;
   if (frei && hand) { const r = V().crossVectors(kam.vor, ich.d); if (pad.kraft) { v.addScaledVector(kam.vor, pad.y).addScaledVector(r, pad.x); kraft = Math.max(.3, pad.kraft); } if (tasten.has('ArrowUp')) v.add(kam.vor); if (tasten.has('ArrowDown')) v.sub(kam.vor); if (tasten.has('ArrowRight')) v.add(r); if (tasten.has('ArrowLeft')) v.sub(r); if (v.lengthSq() > .0001) { weg = []; danach = null; schlupf = 1; w = v; } }
-  else if (frei && weg.length) { const nahe = ich.d.distanceTo(weg[0]) * R; if (nahe < (weg.length > 1 ? .45 : .15) || danach && ich.d.distanceTo(danach.d) * R < danach.nah - .1) { weg.shift(); naeher = 1e9; if (danach && (!weg.length || ich.d.distanceTo(danach.d) * R < danach.nah - .1)) { weg = []; const t = danach; danach = null; ich.tempo = 0; t.tun(); return; } } if (weg.length) w = v.copy(weg[0]).sub(ich.d); }
+  else if (frei && weg.length) { const nahe = ich.d.distanceTo(weg[0]) * R; if (nahe < (weg.length > 1 ? .45 : radelt ? .4 : .15) || danach && ich.d.distanceTo(danach.d) * R < danach.nah - .1) { weg.shift(); naeher = 1e9; if (danach && (!weg.length || ich.d.distanceTo(danach.d) * R < danach.nah - .1)) { weg = []; const t = danach; danach = null; ich.tempo = 0; t.tun(); return; } } if (weg.length) w = v.copy(weg[0]).sub(ich.d); }
   if (!w) { if (frei) ich.tempo = 0; punkt.visible = false; return; }
-  tangente(w, ich.d); const tempo = 5.8 * kraft, s = tempo * dt / R; let ok = false;
+  tangente(w, ich.d); if (faehrt()) schwung += (10.5 * kraft - schwung) * Math.min(1, dt * 2.6); const tempo = faehrt() ? schwung : (imBoot ? 6.4 : 6.4) * kraft, s = tempo * dt / R; let ok = false;
   halte -= dt; const u = Math.sign(umweg) || 1, winkel = [.5, 1, 1.5, 2, 2.5].flatMap(g => [g * u]).concat([.5, 1, 1.5, 2, 2.5].map(g => -g * u)); // Ein begonnener Bogen wird kurz weitergelaufen, sonst bleibt man in Ecken hängen.
   for (const g of hand ? [0, .5, -.5, 1, -1] : halte > 0 ? [umweg, 0, ...winkel] : [0, ...winkel]) { achse.copy(w).applyAxisAngle(ich.d, g); probe.copy(ich.d).addScaledVector(achse, s).normalize(); if (geht(probe)) { ich.d.copy(probe); ich.vor.lerp(achse, Math.min(1, dt * 9)); tangente(ich.vor, ich.d); if (g && halte <= 0) { umweg = g; halte = .28; } steckt += g && !hand ? dt : -dt; ok = true; break; } }
   /* Kommt die Figur dem nächsten Wegpunkt nicht mehr näher, läuft sie im Kreis. Dann wird neu gesucht oder angehalten. */
@@ -191,7 +220,7 @@ leinwand.addEventListener('wheel', e => { kam.dist = T.MathUtils.clamp(kam.dist 
 function tippen(x, y) {
   if (ruhigTippen) return ruhigTippen(x, y); if (!frei) return; const p = V();
   if (!beet.offen) for (const t of ziele()) { p.copy(auf(t.d, t.h * .55)); if (p.distanceTo(kamera.position) > 22) continue; const n = p.project(kamera); if (n.z < 1 && Math.hypot((n.x + 1) / 2 * innerWidth - x, (1 - n.y) / 2 * innerHeight - y) < 62) { if (ich.d.distanceTo(t.d) * R < t.nah) return t.tun(); gehe(t.d.clone()); danach = t; return; } }
-  strahl.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), kamera); const [t] = strahl.intersectObjects([welt.gelaende, welt.wasser]); if (beet.offen && beet.klotzTipp(strahl, t?.distance ?? 1e9)) return; if (!t) return; const d = t.point.normalize(); if (beet.offen && beet.tipp(d)) return; gehe(d); punkt.visible = true; punkt.position.copy(auf(d, .08)); punkt.quaternion.setFromUnitVectors(V(0, 1, 0), d);
+  strahl.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), kamera); const [t] = strahl.intersectObjects([welt.gelaende, welt.wasser, ...welt.inselGruppe.children]); if (beet.offen && beet.klotzTipp(strahl, t?.distance ?? 1e9)) return; if (!t) return; const d = t.point.normalize(); if (beet.offen && beet.tipp(d)) return; gehe(d); punkt.visible = true; punkt.position.copy(auf(d, .08)); punkt.quaternion.setFromUnitVectors(V(0, 1, 0), d);
 }
 const TASTE = { w: 'ArrowUp', s: 'ArrowDown', a: 'ArrowLeft', d: 'ArrowRight' };
 addEventListener('keydown', e => { if (/TEXTAREA|INPUT/.test(e.target.tagName)) return; const k = TASTE[e.key] ?? e.key; if (k.startsWith('Arrow') && frei) { tasten.add(k); e.preventDefault(); } if (e.key === 'Enter' && frei && !$('tun').hidden && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('tun').click(); } });
@@ -206,13 +235,13 @@ const fokus = () => tafel.querySelector('button.haupt')?.focus({ preventScroll: 
 const auftrag = t => { const p = el('p', 'auftrag'); p.append(el('b', '', 'Eure Aufgabe: '), t); return p; };
 const mischen = l => { const a = [...l]; for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function sperren() { frei = false; weg = []; danach = null; tasten.clear(); pad.zeigen(false); ich.tempo = 0; for (const i of ['tun', 'ziel', 'knoepfe', 'meldung', 'fund']) $(i).hidden = true; punkt.visible = pfeil.visible = false; }
-function loslassen() { tafel.hidden = true; kam.fest = null; frei = true; pad.zeigen(true); $('knoepfe').hidden = $('ziel').hidden = false; $('gaertnern').hidden = !kannGaertnern(); $('gaertnern').classList.toggle('neu', !stand.beetGeuebt); kleider.paket(); zielText(); }
+function loslassen() { tafel.hidden = true; kam.fest = null; frei = true; pad.zeigen(true); $('knoepfe').hidden = $('ziel').hidden = false; $('gaertnern').hidden = !kannGaertnern(); $('gaertnern').classList.toggle('neu', !stand.beetGeuebt); kleider.paket(); radKnopf(); zielText(); }
 /** Gärtnern geht nach dem ersten geschafften Ort. */
 const kannGaertnern = () => !ohne.includes('gestalten') && stand.prolog && (!orte.length || stand.alles || stand.fertig.length > 0);
 function zielText() {
-  const p = phase(), z = $('ziel'), s = p === 'stimmen' ? RAT[problem()] : null; z.replaceChildren(el('div', '', p === 'staunen' ? `${ZIELE.staunen}: ${stand.fertig.filter(k => orte.includes(k)).length} von ${orte.length} Orten` : s ? `${s.ziel} ${ZIELE.stimmen} ${Object.entries(s.stimmen).filter(([k]) => !stand.gehoert.includes(k)).map(([, x]) => x.kurz).join(', ')}.` : ZIELE[p] ?? ''));
+  const p = phase(), z = $('ziel'), s = p === 'stimmen' ? RAT[problem()] : null; z.replaceChildren(el('div', '', imBoot ? BOOT.ziel : p === 'staunen' ? `${ZIELE.staunen}: ${stand.fertig.filter(k => orte.includes(k)).length} von ${orte.length} Orten` : s ? `${s.ziel} ${ZIELE.stimmen} ${Object.entries(s.stimmen).filter(([k]) => !stand.gehoert.includes(k)).map(([, x]) => x.kurz).join(', ')}.` : ZIELE[p] ?? ''));
   const n = kleider.naechstes('muell'); z.append(el('div', 'klein', SAMMELN.stand(stand.muell.length, welt.streu.length)));
-  if (n && stand.prolog) { const w = el('div', 'weg'), ab = kleider.vorher('muell'); for (let i = ab; i < n[2]; i++) w.append(el('i', i < stand.muell.length ? 'voll' : '')); { const p = el('span'); p.innerHTML = geschenkBild(26); w.append(p); } w.title = SAMMELN.noch(n[0], n[1]); z.append(w); }
+  if (n && stand.prolog) { const w = el('div', 'weg'), ab = kleider.vorher('muell'); for (let i = ab; i < n[2]; i++) w.append(el('i', i < stand.muell.length ? 'voll' : '')); { const p = el('span'); p.innerHTML = geschenkBild(26); w.append(p); } z.append(w); }
 }
 const sage = (name, text, weiter = 'Weiter') => new Promise(r => { zeige('', el('div', 'name', name), el('p', '', text), reihe(knopf(weiter, r, 'haupt'))); fokus(); });
 async function gespraech(l) { for (const [n, t] of l) { const f = leute[REDET[n]]; if (f) { drehenZu(f, ich.d); kam.fest = nah(f); f.pose = 'Interact'; warte(.9).then(() => { f.pose = ''; }); } await sage(n, t); } }
@@ -259,7 +288,7 @@ function aussehen() {
   const gut = p !== 'wiese' || z.streifen && z.ohnegift; welt.setzeBluete(p === 'wiese' ? (gut ? 1 : z.streifen ? .85 : z.ohnegift ? .25 : .04) : 1, gut); if (p === 'wiese' && z.streifen && !gut) welt.setzeBluete(.85, false);
   if (p === 'wald') welt.setzeWald(false, z.erwachsen ? 1 : z.pflanzen ? .3 : 0); else welt.setzeWald(!stand.rate.includes('wald'), stand.rate.includes('wald') ? 1 : 0);
   if (p === 'wald' && !z.erwachsen) { hinstellen(h, -8.7, -9.6, -5, -11); h.pose = ''; } else if (klar && !(p === 'fluss' && z.zaun)) { hinstellen(h, -.45, -6, 2, -6); h.pose = 'Eating'; } else { hinstellen(h, z.zaun ? -1.7 : -1.2, -6.2, 2, -6); h.pose = ''; }
-  welt.streu.forEach((s, i) => { s.m.visible = !stand.muell.includes(i); }); bonusZeigen();
+  welt.streu.forEach((s, i) => { s.m.visible = !stand.muell.includes(i); if (!s.m.visible) welt.erbluehen(i, true); else if (s.beet) s.beet.visible = false; }); bonusZeigen(); if (!imBoot) bootStellen();
 }
 
 /* ---------- Müll sammeln ---------- */
@@ -274,10 +303,10 @@ function bonusZeigen() {
 }
 function sammeln() {
   for (let i = 0; i < welt.streu.length; i++) { const s = welt.streu[i]; if (stand.muell.includes(i) || s.d.distanceTo(ich.d) * R > 1.05) continue;
-    stand.muell.push(i); s.m.visible = false; sichern(); zielText(); bonusZeigen(); const b = SAMMELN.bonus[2]; if (stand.muell.length === b[0]) { sperren(); const o = V(.2, .7, 1).normalize(); kam.fest = { p: o.clone().multiplyScalar(66 * STRECK), l: V(0, 6 * STRECK, 0), o: V(0, 1, 0), k: 2 }; warte(2.5).then(() => sage(b[1], b[2])).then(() => { kam.neu = true; loslassen(); }); } else { const n = kleider.naechstes('muell'); melde(n ? SAMMELN.noch(...n) : SAMMELN.stand(stand.muell.length, welt.streu.length), 2.6); } return; }
+    stand.muell.push(i); s.m.visible = false; welt.erbluehen(i); sichern(); zielText(); bonusZeigen(); const b = SAMMELN.bonus[2]; if (stand.muell.length === b[0]) { sperren(); const o = V(.2, .7, 1).normalize(); kam.fest = { p: o.clone().multiplyScalar(66 * STRECK), l: V(0, 6 * STRECK, 0), o: V(0, 1, 0), k: 2 }; warte(2.5).then(() => sage(b[1], b[2])).then(() => { kam.neu = true; loslassen(); }); } else { const n = kleider.naechstes('muell'); melde(n?.[0] === 1 ? SAMMELN.fast : SAMMELN.sauber(welt.streu.length - stand.muell.length), 2.6); } return; }
 }
 /** Läuft hinterher und macht um Bäume, Steine und das Feuer einen Bogen. */
-function begleiterSchritt(f, dt) { const l = f.d.distanceTo(ich.d) * R, eng = v => begehbar(v) && !hindernisse.some(o => o.f !== f && o.weg !== true && o.d.distanceTo(v) * R < o.r + .12 && o.d.distanceTo(v) < o.d.distanceTo(f.d)); if (l > 9) { f.d.copy(ich.d).addScaledVector(kam.vor, -1.2 / R).normalize(); if (!eng(f.d)) f.d.copy(ich.d); } if (l > 1.6 && frei) { const v = tangente(ich.d.clone().sub(f.d), f.d), n = V(); let r = null; for (const g of [0, .6, -.6, 1.2, -1.2]) { const w = v.clone().applyAxisAngle(f.d, g); n.copy(f.d).addScaledVector(w, Math.min(6, l * 1.6) * dt / R).normalize(); if (eng(n)) { r = w; break; } } f.tempo = r ? 2 : 0; if (r) { f.d.copy(n); f.vor.lerp(r, Math.min(1, dt * 8)); } tangente(f.vor, f.d); } else f.tempo = 0; }
+function begleiterSchritt(f, dt) { const l = f.d.distanceTo(ich.d) * R, eng = v => begehbar(v) && !hindernisse.some(o => o.f !== f && o.weg !== true && o.d.distanceTo(v) * R < o.r + .12 && o.d.distanceTo(v) < o.d.distanceTo(f.d)); if (l > 9) { f.d.copy(ich.d).addScaledVector(kam.vor, -1.2 / R).normalize(); if (!eng(f.d)) f.d.copy(ich.d); } if (l > 1.6 && frei) { const v = tangente(ich.d.clone().sub(f.d), f.d), n = V(); let r = null; for (const g of [0, .6, -.6, 1.2, -1.2]) { const w = v.clone().applyAxisAngle(f.d, g); n.copy(f.d).addScaledVector(w, Math.min(radelt ? 11 : 6, l * 1.6) * dt / R).normalize(); if (eng(n)) { r = w; break; } } f.tempo = r ? 2 : 0; if (r) { f.d.copy(n); f.vor.lerp(r, Math.min(1, dt * 8)); } tangente(f.vor, f.d); } else f.tempo = 0; }
 
 /* ---------- Der siebte Tag ---------- */
 const karlZurBank = () => { const [x, z] = ORT.bank; hinstellen(leute.karl, x + 1, z - 1.2, x + 5, z + 2); };
@@ -306,7 +335,7 @@ function buch() {
 }
 
 /* ---------- Was die Aufgaben benutzen dürfen ---------- */
-const K = { pad, $, V, el, zeige, knopf, reihe, fokus, auftrag, mischen, sage, gespraech, antworten, warte, tween, melde, nah, auf, ueberBoden, hinstellen, setzen, drehenZu, tangente, sperren, loslassen, jahr, himmelstext, aussehen, sichern, merke, weiter, tafel, kam, leute, herde, welt, himmel, sonne, umgebung, kamera, HEIM, RATBLICK, orte, genug, jubel, aufstellen, szene, fund, begleiter: () => werBegleitet(), umziehen: f => { if (f === 'tier') return bonusZeigen(); wer(stand.figur); }, taufen, bedingung: b => kleider.rest(b), nenne, ohne, tippen1: f => { ruhigTippen = () => { ruhigTippen = null; f(); }; }, buehne: null, tippenAuf: f => { ruhigTippen = f; }, get kannGaertnern() { return !ohne.includes('gestalten'); }, licht: null, get uhr() { return uhr; }, get ich() { return ich; }, get stand() { return stand; } };
+const K = { pad, $, V, el, zeige, knopf, reihe, fokus, auftrag, mischen, sage, gespraech, antworten, warte, tween, melde, nah, auf, ueberBoden, hinstellen, setzen, drehenZu, tangente, sperren, loslassen, jahr, himmelstext, aussehen, sichern, merke, weiter, tafel, kam, leute, herde, welt, himmel, sonne, umgebung, kamera, HEIM, RATBLICK, orte, genug, jubel, bootNah: (d, w) => !!bootD && bootD.distanceTo(d) * R < w, radeln, aufstellen, szene, fund, begleiter: () => werBegleitet(), umziehen: f => { if (f === 'tier') return bonusZeigen(); wer(stand.figur); }, taufen, bedingung: b => kleider.rest(b), nenne, ohne, tippen1: f => { ruhigTippen = () => { ruhigTippen = null; f(); }; }, buehne: null, tippenAuf: f => { ruhigTippen = f; }, get kannGaertnern() { return !ohne.includes('gestalten'); }, licht: null, get uhr() { return uhr; }, get ich() { return ich; }, get stand() { return stand; } };
 const kleider = kiste(K, orte.length, raete.length);
 const beet = garten(K, () => [...Object.values(HEIM), ...Object.values(STEHT).flatMap(Object.values), [-1.2, -6.2], [-.45, -6], [-8.7, -9.6]], () => herde.slice(0, 21).map(t => karte(t.d)));
 
@@ -314,7 +343,7 @@ const beet = garten(K, () => [...Object.values(HEIM), ...Object.values(STEHT).fl
 const u = himmel.userData.u, sonnenort = V(), schief = V(.55, .25, -.45), warm = new T.Color('#ff9d5c');
 function schritt(dt) {
   uhr += dt; for (let i = wecker.length; i--;) if (wecker[i][0] <= uhr) wecker.splice(i, 1)[0][1](); for (let i = laeufer.length; i--;) { const l = laeufer[i], t = Math.min(1, (uhr - l.von) / l.s); l.f(t * t * (3 - 2 * t)); if (t === 1) { laeufer.splice(i, 1); l.r(); } }
-  laufen(dt); if (begleiter) begleiterSchritt(fuchs, dt); if (freund) { begleiterSchritt(freund, dt); ausrichten(freund, dt); freund.schritt(dt); freund.visible = ich.visible || !!frei; } weiden(dt); if (frei) gruessen(); tierLeben(kleine, uhr, d => d.distanceTo(ich.d) * R); K.buehne?.schritt(dt); for (const f of welt.fische) if (f.visible) f.lachs.schritt(dt); beet.schritt(uhr, dt, d => d.distanceTo(ich.d) * R); blaetterSchritt(); if (!ich.lift) ausrichten(ich, dt); ich.schritt(dt); for (const f of [...Object.values(leute), ...herde]) { if (!f.visible) continue; if (!ich.lift) ausrichten(f, dt * .6); f.schritt(dt); }
+  if (radelt && dt > .025) { laufen(dt / 2); laufen(dt / 2); } else laufen(dt); radSchritt(dt); bootSchritt(dt); if (imBoot) { /* Begleiter warten an Land */ } else if (begleiter) begleiterSchritt(fuchs, dt); if (freund && !imBoot) { begleiterSchritt(freund, dt); ausrichten(freund, dt); freund.schritt(dt); freund.visible = ich.visible || !!frei; } weiden(dt); if (frei) gruessen(); tierLeben(kleine, uhr, d => d.distanceTo(ich.d) * R); K.buehne?.schritt(dt); for (const f of welt.fische) if (f.visible) f.lachs.schritt(dt); beet.schritt(uhr, dt, d => d.distanceTo(ich.d) * R); blaetterSchritt(); if (!ich.lift) ausrichten(ich, dt); ich.schritt(dt); for (const f of [...Object.values(leute), ...herde]) { if (!f.visible) continue; if (!ich.lift) ausrichten(f, dt * .6); f.schritt(dt); }
   welt.schritt(uhr); kameraSchritt(dt); const oben = kamera.position.clone().normalize(), all = kamera.position.length() > 32 * STRECK; sicht.a.value.copy(kamera.position); sicht.b.value.copy(kam.l); sicht.an.value = kamera.position.length() > R + 16 || kam.baeume ? 0 : 1; for (const f of [...Object.values(leute), ...herde]) for (const c of f.children) c.visible = all || oben.dot(f.d) > .2; beet.sichtbar(oben, all); // hinter dem Horizont wird nichts gezeichnet
   if ($('rohr').hidden && !K.licht) ich.visible = !kam.ohneMich; if (fundZeit && uhr > fundZeit) { $('fund').hidden = true; fundZeit = 0; } if (meldeZeit && uhr > meldeZeit) { $('meldung').hidden = true; meldeZeit = 0; }
   if (frei && !beet.offen) { sammeln(); if (!lehre) { if (!fundZeit) kleider.pruefen(); if (frei) wiedersehen(); if (frei && !fundZeit) entdecken(); } } lehre?.schritt(dt); const z = frei && !beet.offen ? ziele() : [], nahe = z.filter(t => ich.d.distanceTo(t.d) * R < t.nah + .5).sort((a, b) => a.d.distanceTo(ich.d) - b.d.distanceTo(ich.d))[0], k = $('tun');
@@ -337,7 +366,7 @@ let vorher = 0, zahl = 0, zaeh = 0, bilder = 0, seit = performance.now(); bild.s
 new ResizeObserver(() => document.documentElement.style.setProperty('--garten', `${$('garten').offsetHeight}px`)).observe($('garten')); // Beim Gärtnern rückt das Steuerpad über die Leiste.
 for (const k in ZEICHEN) { const b = $(k), i = el('span', 'bild'); i.innerHTML = ZEICHEN[k]; b.replaceChildren(i, el('span', 'wort', b.textContent)); }
 K.gaertnern = k => beet.start(k);
-$('buch').onclick = buch; $('kleider').onclick = () => kleider.oeffnen(); $('gaertnern').onclick = () => beet.start();
+$('buch').onclick = buch; $('kleider').onclick = () => kleider.oeffnen(); $('gaertnern').onclick = () => beet.start(); $('rad').onclick = () => radeln(!radelt);
 const hilfe = () => new Promise(r => { const l = el('ul'); HILFE.forEach(t => l.append(el('li', '', t))); zeige('mitte', el('h2', '', 'So geht es'), l, reihe(knopf(UEBUNG.nochmal, () => r(true)), knopf('Alles klar', () => r(false), 'haupt'))); fokus(); });
 $('hilfe').onclick = async () => { sperren(); const nochmal = await hilfe(); loslassen(); if (nochmal) ueben(); };
 /** Das Tutorial läuft im Spiel selbst. Bis es geschafft ist, sind nur die nötigen Zeichen zu sehen. */

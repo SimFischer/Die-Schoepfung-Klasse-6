@@ -1,7 +1,7 @@
 /* Der Planet. Karte: x und z vom Nordpol aus. Die Karte ist für einen Planeten mit Radius KARTE gezeichnet und wird auf R gestreckt.
    Wer Dinge nebeneinanderstellt, die sich berühren sollen, teilt den Abstand durch STRECK. */
 import * as T from './vendor/three.js';
-export const R = 30, KARTE = 18, STRECK = R / KARTE, PI = Math.PI;
+export const R = 40, KARTE = 18, STRECK = R / KARTE, PI = Math.PI;
 const V = (x, y, z) => new T.Vector3(x, y, z), sm = T.MathUtils.smoothstep, mix = T.MathUtils.lerp;
 export const ORT = { fernrohr: [-8, -5], linde: [-11.6, -8.4], rat: [-4, 9], bank: [-11.5, 5], bruecke: [3.2, 2], dorf: [11, 3], start: [-3.5, 1.5], garten: [9, -9.2], theater: [7.4, 11.6], see: [2.2, -13.1], zeitweg: [-14, 0], hain: [-5.8, -11.6], labor: [-46, 0], imkerei: [-9, 10.4], schule: [18, 1.6] };
 const PLATZ = { fernrohr: 2.6, linde: 2.6, rat: 6.4, bank: 4.4, bruecke: 2.6, dorf: 6.5, start: 2.6, garten: 4.2, theater: 4, see: 2.4, zeitweg: 2.4, hain: 4.6, labor: 4, imkerei: 2.8, schule: 6.6 };
@@ -18,7 +18,11 @@ export function richtung(x, z) { const r = Math.hypot(x, z); if (r < 1e-6) retur
 export function karte(d) { const a = Math.acos(T.MathUtils.clamp(d.y, -1, 1)), s = Math.hypot(d.x, d.z) || 1e-9; return [d.x / s * a * KARTE, d.z / s * a * KARTE]; }
 const glocke = (d, x, z, w) => { const c = richtung(x, z), q = 1 - c.dot(d); return Math.exp(-q * 2 * KARTE * KARTE / (w * w)); };
 export function flussAbstand(d) { if (d.y < 0) return 99; const [x, z] = karte(d), z1 = T.MathUtils.clamp(z, -9, 23); return Math.hypot(x - flussX(z1), z - z1); }
-export function land(d) {
+/** Aufgeschüttete Inseln: innen flach, am Rand Strand */
+export const inseln = [], INSEL = 5.2;
+const inselHoehe = (d, c, s) => { const l = d.distanceTo(c) * R; if (l > INSEL + .6) return -9; const w = Math.atan2(d.z - c.z, d.x - c.x), r = l * (1 + .1 * Math.sin(w * 3 + s) + .06 * Math.sin(w * 5 + s * 2)); return -1.1 + 1.72 * (1 - sm(r, INSEL * .6, INSEL)); };
+export function land(d) { let h = festland(d); for (const i of inseln) h = Math.max(h, inselHoehe(d, i.d, i.s)); return h; }
+function festland(d) {
   const n = rausch(d.x * 3.1 + 5, d.y * 3.1, d.z * 3.1) * .1 + rausch(d.x * 7, d.y * 7 + 9, d.z * 7) * .04, a = Math.acos(T.MathUtils.clamp(d.y, -1, 1));
   const m = Math.max(1.02 - a, .34 - Math.abs(d.z), .7 - (PI - a)) + n;
   let h = m > 0 ? .75 * sm(m, 0, .14) + .2 : -1.1 * sm(-m, 0, .16) + .2 * sm(m, -.1, 0);
@@ -52,7 +56,7 @@ export const matt = new T.MeshLambertMaterial({ vertexColors: true });
 export function netz(teile, mat = matt) { const m = new T.Mesh(eins(teile), mat); m.castShadow = m.receiveShadow = true; return m; }
 /** Auto, Blick nach +z */
 /** Rohr zwischen zwei Punkten */
-const rohr = (a, b, r, f) => { const A = V(...a), v = V(...b).sub(A), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), v.clone().normalize())), m = A.addScaledVector(v, .5); return teil(rund(r, r, v.length(), 7), f, [m.x, m.y, m.z], [e.x, e.y, e.z]); };
+export const rohr = (a, b, r, f) => { const A = V(...a), v = V(...b).sub(A), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), v.clone().normalize())), m = A.addScaledVector(v, .5); return teil(rund(r, r, v.length(), 7), f, [m.x, m.y, m.z], [e.x, e.y, e.z]); };
 /** Seitenansicht aus Punkten [vorn, hoch], in die Breite gezogen, mit runden Kanten */
 const profil = (p, breit, rund0) => { const s = new T.Shape(p.map(q => new T.Vector2(...q))); return new T.ExtrudeGeometry(s, { depth: breit - rund0 * 2, bevelEnabled: true, bevelThickness: rund0, bevelSize: rund0, bevelSegments: 2, curveSegments: 4 }).translate(0, 0, -(breit - rund0 * 2) / 2).rotateY(-PI / 2); };
 export const auto = f => { const dunkel = new T.Color(f).offsetHSL(0, 0, -.1); return netz([
@@ -191,14 +195,14 @@ export function weltBauen() {
   // Theater
   const [tx, tz] = ORT.theater; hin(netz([teil(kasten(3.4, .35, 2), '#9a6e44', [0, .05, 0]), teil(kasten(.16, 2.4, .16), '#6b4a30', [-1.6, 1.3, -.85]), teil(kasten(.16, 2.4, .16), '#6b4a30', [1.6, 1.3, -.85]), teil(kasten(3.6, .2, .2), '#e3b04a', [0, 2.5, -.85]), ...Array.from({ length: 13 }, (_, i) => teil(rund(.14, .16, 2.2, 6), i % 2 ? '#a8303c' : '#c23f48', [-1.45 + i * .24, 1.35, -.9])), teil(kasten(.7, 1.1, .1), '#5f7fa8', [-.95, .75, -.6]), teil(kegel(.5, .5, 4), '#e3b04a', [-.95, 1.5, -.6]), teil(ball(.26, 1), '#ffd968', [.95, 1.95, -.6])]), tx, tz, Math.PI, 0, 1.5);
   // Zeitweg: zehn Meter, bei jedem Schritt der Weltgeschichte ein Fähnchen
-  for (let i = 0; i <= 28; i++) hin(netz([teil(rund(.42 + h3(i, 1, 2) * .1, .48 + h3(i, 1, 2) * .1, .1, 8 + i % 3), i % 2 ? '#d9cba8' : '#c9b58c', [0, .06, 0])]), ORT.zeitweg[0] - i * .35, (h3(i, 5, 5) - .5) * .16);
+  for (let i = 0; i <= 28; i++) hin(netz([teil(rund((.25 + h3(i, 1, 2) * .06) * STRECK, (.285 + h3(i, 1, 2) * .06) * STRECK, .1, 8 + i % 3), i % 2 ? '#d9cba8' : '#c9b58c', [0, .06, 0])]), ORT.zeitweg[0] - i * .35, (h3(i, 5, 5) - .5) * .16);
   for (const [m, z, t] of [[0, -.8, '#4a3f6b'], [.14, .8, '#e8b52e'], [6.7, -.8, '#2c7fb0'], [7.5, .8, '#3a8f6a'], [9.83, -.8, '#7a9a3a'], [9.95, .8, '#b0703a'], [10, -.8, '#c8402f']]) hin(netz([teil(rund(.03, .03, 1.1, 5), '#6b4a30', [0, .5, 0]), teil(kasten(.03, .3, .46), t, [0, .9, .24])]), ORT.zeitweg[0] - m - (m === 10 ? .25 : 0), z);
   // Imkerei
   for (const [x, z, t] of [[-1.3, -.6, '#e8b52e'], [-1.6, .5, '#5f9ac0'], [-1.1, 1.5, '#d8765a']]) hin(netz([teil(kasten(.6, .5, .5), t, [0, .45, 0]), teil(kasten(.7, .09, .6), '#f3ead2', [0, .74, 0]), teil(kasten(.3, .05, .04), '#3b2c22', [0, .3, .26]), ...[-.2, .2].map(a => teil(kasten(.07, .3, .4), '#6b4a30', [a, .1, 0]))]), ORT.imkerei[0] + x, ORT.imkerei[1] + z, .9, 0, .45);
   // Staunlabor: eine runde Hütte mit Kuppel
   hin(netz([teil(rund(1.3, 1.4, 1.6, 12), '#e9e2d2', [0, .7, 0]), teil(new T.SphereGeometry(1.42, 12, 6, 0, 2 * PI, 0, PI / 2), '#3f7f9a', [0, 1.45, 0]), teil(kasten(.7, 1.15, .1), '#7a4f34', [0, .6, 1.33]), teil(rund(.3, .3, .1, 12), '#ffe9a8', [.95, .95, .95], [PI / 2, 0, -.78]), teil(rund(.06, .06, .8, 6), '#8a8f94', [.5, 2.9, 0]), teil(ball(.2, 1), '#ffd23f', [.5, 3.35, 0])]), ...ORT.labor, 1.2, 0, 1.6);
   // Brücke
-  const [qx, qz] = ORT.bruecke, N = 22; for (let i = 0; i < N; i++) { const x = qx + (i / (N - 1) - .5) * 2 * (BL - .1), u = Math.abs(x - qx) / BL, d = richtung(x, qz), o = netz([teil(kasten(.47, .09, BB * 2 * STRECK + .1), i % 2 ? '#a87a4c' : '#9a6e44', [0, -.05, 0]), ...(i % 3 ? [] : [-1, 1].map(s => teil(kasten(.09, .8, .09), '#6b4a30', [0, .35, s * BB * STRECK]))), ...[-1, 1].map(s => teil(kasten(.54, .07, .07), '#7a5638', [0, .7, s * BB * STRECK]))]); const n = Math.sin(u * PI / 2) * .186 * Math.sign(qx - x); stellen(o, x, qz); o.position.copy(d).multiplyScalar(R + .72 + .62 * Math.cos(u * PI / 2)); o.rotateZ(n); gebaut.add(o); }
+  const [qx, qz] = ORT.bruecke, N = 22; for (let i = 0; i < N; i++) { const x = qx + (i / (N - 1) - .5) * 2 * (BL - .1), u = Math.abs(x - qx) / BL, d = richtung(x, qz), o = netz([teil(kasten(.287 * STRECK, .09, BB * 2 * STRECK + .1), i % 2 ? '#a87a4c' : '#9a6e44', [0, -.05, 0]), ...(i % 3 ? [] : [-1, 1].map(s => teil(kasten(.09, .8, .09), '#6b4a30', [0, .35, s * BB * STRECK]))), ...[-1, 1].map(s => teil(kasten(.325 * STRECK, .07, .07), '#7a5638', [0, .7, s * BB * STRECK]))]); const n = Math.sin(u * PI / 2) * .31 / STRECK * Math.sign(qx - x); stellen(o, x, qz); o.position.copy(d).multiplyScalar(R + .72 + .62 * Math.cos(u * PI / 2)); o.rotateZ(n); gebaut.add(o); }
   // Boot
   const boot = netz([teil(kasten(.75, .3, 1.5), '#b0563c', [0, .08, 0]), teil(kegel(.53, .7, 4), '#b0563c', [0, .08, 1.08], [PI / 2, PI / 4, 0], [1, 1, .4]), teil(kasten(.6, .05, 1.3), '#e8cfa0', [0, .24, 0]), teil(kasten(.72, .06, .25), '#7a5638', [0, .33, -.2])]); gebaut.add(boot);
   // Müll: Flaschen, Tüten, Dosen
@@ -239,6 +243,15 @@ export function weltBauen() {
       () => eins([teil(knubbel(.17, 1, .1), '#f2b21f', [0, .08, 0], [0, 0, .1], [.95, .4, 1.25]), teil(kasten(.32, .02, .05), '#d8322a', [0, .08, .23]), teil(kasten(.32, .02, .05), '#d8322a', [0, .08, -.23]), teil(ball(.08, 1), '#d8322a', [0, .13, 0], [0, 0, 0], [1.1, .4, 1.1]), ...[[.24, .12], [.2, -.2]].map(([x, z]) => teil(rund(.045, .045, .012, 7), '#f6d978', [x, .03, z], [.2, 0, .2]))]),
       () => eins([teil(kasten(.18, .16, .27), '#f08a2c', [0, .09, 0], [0, 0, .06]), teil(kasten(.185, .165, .08), '#3f9a4f', [0, .09, -.03], [0, 0, .06]), teil(rund(.011, .011, .2, 5), '#ffffff', [.03, .16, .2], [PI / 2 - .5, 0, 0]), teil(ball(.045, 1), '#fff2c0', [0, .175, .06], [0, 0, 0], [1, .15, 1])]) ], ringGeo = new T.RingGeometry(.3, .37, 28).rotateX(-PI / 2), ringStoff = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8, depthWrite: false }); let v = 0;
     while (streu.length < 24 && v++ < 6000) { const nah = streu.length < 14, x = nah ? (zufall() - .5) * 27 : 0, z = nah ? (zufall() - .5) * 27 : 0, a = zufall() * 2 * PI, d = nah ? richtung(x, z) : V(Math.sin(a), Math.cos(a), (zufall() - .5) * .3).normalize(); if (nah && Math.hypot(x, z) > 14 || !nah && d.y > .6 || !gut(d) || streu.some(o => o.d.distanceTo(d) * R < 2.6)) continue; const m = netz([arten[streu.length % 5]()]), ring = new T.Mesh(ringGeo, ringStoff); ring.position.y = .05; m.add(ring); m.position.copy(d).multiplyScalar(R + land(d)); m.quaternion.setFromUnitVectors(O, d).multiply(new T.Quaternion().setFromAxisAngle(O, zufall() * 7)); m.scale.setScalar(1.5); gebaut.add(m); streu.push({ d, m, ring }); } }
+  /* Wo Müll lag, wachsen Blumen. */
+  const wieseStoff = wachsstoff(null, undefined, T.DoubleSide), wachsend = []; let zeit = 0;
+  const erbluehen = (i, sofort) => { const s = streu[i]; if (!s.beet) { s.beet = netz([[0, 0], [.34, .12], [-.3, .2], [.1, -.33], [-.24, -.24], [.4, -.26], [-.02, .42]].map(([x, z], k) => BLUMEN[(i + k) % 3]().rotateY(k * 2 + i).translate(x, 0, z)), wieseStoff); s.beet.receiveShadow = false; s.beet.position.copy(s.d).multiplyScalar(R + boden(s.d) - .02); s.beet.quaternion.copy(s.m.quaternion); gebaut.add(s.beet); } s.beet.visible = true; s.beet.scale.setScalar(sofort ? 1.25 : .01); if (!sofort) wachsend.push({ m: s.beet, ab: zeit + .15 }); };
+  const inselGruppe = new T.Group(); welt.add(inselGruppe);
+  /** Schüttet eine Insel auf. Das Netz folgt derselben Höhe wie land(). */
+  const inselBauen = (x, z) => { const d = richtung(x, z), i = { d, s: x * 3 + z, x, z }, a = V(.31, .2, 1).cross(d).normalize(), b = V().crossVectors(d, a), P = [], C = [], N = 13, W = 30; inseln.push(i); const pkt = (r, w) => { const l = r / N * (INSEL + .25), e = d.clone().addScaledVector(a, Math.cos(w * 2 * PI / W) * l / R).addScaledVector(b, Math.sin(w * 2 * PI / W) * l / R).normalize(); return [e, inselHoehe(e, d, i.s)]; };
+    for (let r = 0; r < N; r++) for (let k = 0; k < W; k++) { const e = [pkt(r, k), pkt(r + 1, k), pkt(r + 1, k + 1), pkt(r, k + 1)]; for (const t of r ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 2]]) { const h = t.reduce((s, j) => s + e[j][1], 0) / 3; c.set(h > .5 ? (h3(r, k, t[1]) > .5 ? '#83ba55' : '#92c25a') : h > .02 ? '#ecd9a0' : '#c9b27c'); for (const j of t) { P.push(...e[j][0].clone().multiplyScalar(R + e[j][1]).toArray()); C.push(c.r, c.g, c.b); } } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); i.m = new T.Mesh(g, matt); i.m.receiveShadow = true; inselGruppe.add(i.m); return i; };
+  const inselWeg = i => { inselGruppe.remove(i.m); i.m.geometry.dispose(); inseln.splice(inseln.indexOf(i), 1); };
   // Regenbogen und Sonne
   const regenbogen = new T.Group(); ['#d8453c', '#ee8a34', '#f3cf45', '#5aa85a', '#3f86c0', '#7a58a8'].forEach((f, i) => regenbogen.add(new T.Mesh(new T.TorusGeometry(27.5 - i * .55, .28, 6, 80, PI), new T.MeshBasicMaterial({ color: f, transparent: true, opacity: .62, depthWrite: false })))); regenbogen.rotation.y = .7; regenbogen.scale.setScalar(STRECK); regenbogen.position.y = 1; regenbogen.visible = false; welt.add(regenbogen);
   const sonnenball = new T.Group(); sonnenball.add(new T.Mesh(new T.IcosahedronGeometry(4, 4), new T.MeshBasicMaterial({ color: '#ffe9a0' })), new T.Mesh(new T.IcosahedronGeometry(5.2, 4), new T.MeshBasicMaterial({ color: '#ffcf5a', transparent: true, opacity: .35, depthWrite: false }))); sonnenball.visible = false; welt.add(sonnenball);
@@ -260,7 +273,7 @@ export function weltBauen() {
 
   const M = new T.Matrix4(), q = new T.Quaternion(), dq = new T.Quaternion(), e = new T.Euler(); let menge = 0, farbe = -1;
   let bluete = 1;
-  return { welt, gebaut, gelaende, wasser, linde, mond, bank, zaun, schilder, gruen, bunt, fische, voegel, meer, wolken, wolkenStoff, streu, regenbogen, sonnenball, hain, jung, stuempfe,
+  return { welt, gebaut, gelaende, wasser, linde, mond, bank, zaun, schilder, gruen, bunt, fische, voegel, meer, wolken, wolkenStoff, streu, erbluehen, inselBauen, inselWeg, inselGruppe, regenbogen, sonnenball, hain, jung, stuempfe,
     /** 1 = alles blüht, 0 = kahl */ setzeBluete(v, obst = v > .8) { bluete = v; bunt.wuchs.value = Math.max(.001, v); aepfel.visible = obst; bienen.count = Math.round(30 * Math.max(0, v - .1)); },
     /** alt: der Wald steht. jungGross: Größe der jungen Bäume, 0 = keine. */ setzeWald(alt, jungGross = 0) { hain.visible = alt; stuempfe.visible = !alt && jungGross < .8; jung.visible = !alt && jungGross > 0; klein.wuchs.value = jungGross; jung.castShadow = jungGross > .8; },
     /** 0 = klar, 1 = voller Müll */ setzeMuell(v) { menge = v; const t = Math.round(sm(v, .05, .9) * 100) / 100; if (t !== farbe) { farbe = t; for (const [i, r, g, b, n] of nass) { const k = t * n * .85; wf[i * 3] = mix(r, trueb.r, k); wf[i * 3 + 1] = mix(g, trueb.g, k); wf[i * 3 + 2] = mix(b, trueb.b, k); } w.attributes.color.needsUpdate = true; } },
@@ -272,6 +285,7 @@ export function weltBauen() {
     setzeLicht({ lampen: n = 0, fenster: f = false, wuermer: g = false, sterne: st = false, stark = 1 } = {}) { lampen.forEach((l, k) => { l.visible = k < Math.ceil(lampen.length * n); }); fenster.forEach(m => { m.visible = f; }); schein.opacity = Math.min(1, .8 * stark); boden0.opacity = .55 * stark; sternenzelt.visible = st; wuermer.count = g ? 60 : 0; },
     get menge() { return menge; },
     schritt(t) {
+      zeit = t; for (const w of wachsend) { const u = Math.min(1, Math.max(0, (t - w.ab) / 1.1)), v = 1 - u; w.m.scale.setScalar(Math.max(.01, 1.25 * (1 - v * v * v * Math.cos(u * 7)))); w.fertig = u === 1; } while (wachsend[0]?.fertig) wachsend.shift();
       streu.forEach(({ m, ring }, i) => { if (!m.visible) return; const u = (t * .7 + i * .37) % 1; ring.scale.setScalar(.75 + u * .75); m.children[0].visible = u < .85; });
       flamme.scale.set(1 + Math.sin(t * 9) * .08, 1 + Math.sin(t * 13) * .16, 1); mond.rotation.y = t * .01;
       muell.forEach(m => { m.count = Math.round(34 * menge); for (let i = 0; i < m.count; i++) { const [x, z, a, b, k] = m.userData.orte[i], d = richtung(x + Math.sin(t * .4 + a) * .08, z + Math.cos(t * .3 + b) * .12); q.setFromUnitVectors(O, d).multiply(dq.setFromEuler(e.set(Math.sin(t * 1.3 + a) * .22, a + t * .06, Math.sin(t * 1.1 + b) * .3))); m.setMatrixAt(i, M.compose(p.copy(d).multiplyScalar(R + .05 + Math.sin(t * 1.6 + b) * .025), q, V(k, k, k))); } m.instanceMatrix.needsUpdate = true; });

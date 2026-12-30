@@ -1,6 +1,6 @@
 /* Menschen (Kenney, Mini Characters) und Tiere (Quaternius), beide CC0. */
 import * as T from './vendor/three.js';
-import { teil, eins, kasten, rund, ball } from './welt.js';
+import { teil, eins, kasten, rund, ball, kegel } from './welt.js';
 let menschen, tiere, mehr;
 export async function modelleLaden() {
   const l = new T.GLTFLoader();
@@ -28,9 +28,9 @@ export const LEUTE = {
 /** Frisuren: Alle Köpfe der Vorlage haben dieselbe Form, deshalb passt jedes Haar auf jeden Kopf. [Vorlage, Stücke, Stücke in Bandfarbe] */
 const HAAR = { zoepfe: ['female-b', [14, 15, 16], [20]], lang: ['female-f', [22, 23, 24]], dutt: ['female-c', [13, 14], [18]], schwanz: ['female-e', [15, 16]], kurz: ['male-a', [15]], hoch: ['male-d', [20]], scheitel: ['male-e', [22, 23]] };
 const EIGEN = { kindA: { haar: [14, 15, 16, 20], frisur: 'zoepfe', farbe: '#8a4a26', jacke: ['rumpf49', 'arm49', 'rumpf37'] }, kindB: { haar: [20], frisur: 'hoch', farbe: '#2f241f', jacke: ['rumpf55', 'arm55', 'arm63'] } };
-export const HAARFARBEN = { braun: '#8a4a26', schwarz: '#2f241f', blond: '#e3b04a', rot: '#c4562a', hell: '#c98a52', meer: '#2f8fc4', blatt: '#4f9a4a', rosa: '#e27aa8' }, JACKEN = { rot: '#cf4437', orange: '#e8792e', blau: '#3a7fc4', lila: '#7f5ab8', gruen: '#4a9a54', gelb: '#efbd35', koralle: '#ef7f86', regenbogen: 'regenbogen' };
+export const HAARFARBEN = { braun: '#8a4a26', schwarz: '#2f241f', blond: '#e3b04a', rot: '#c4562a', hell: '#c98a52', meer: '#2f8fc4', blatt: '#4f9a4a', rosa: '#e27aa8', veilchen: '#8f62c8' }, JACKEN = { rot: '#cf4437', orange: '#e8792e', blau: '#3a7fc4', lila: '#7f5ab8', gruen: '#4a9a54', gelb: '#efbd35', koralle: '#ef7f86', nacht: '#2f3f8a', regenbogen: 'regenbogen' };
 /** Baut aus Figur und Kleiderkiste einen neuen Plan */
-function angezogen(wer, look) { const p = LEUTE[wer], e = EIGEN[wer]; if (!e || !look) return p; const f0 = HAAR[look.frisur] ? look.frisur : e.frisur, bedeckt = ['strohhut', 'forscher', 'kappe'].includes(look.hut); let [nimm, st, band = []] = HAAR[bedeckt && f0 === 'hoch' ? 'kurz' : f0]; if (bedeckt && f0 === 'dutt') { st = [13]; band = []; } /* Unter dem Hut ist kein Platz für hohe Haare. */ const hf = HAARFARBEN[look.haar] ?? e.farbe, f = {}; for (const s of st) f['s' + s] = hf; for (const s of band) f['s' + s] = '#e0503c';
+function angezogen(wer, look) { const p = LEUTE[wer], e = EIGEN[wer]; if (!e || !look) return p; const f0 = HAAR[look.frisur] ? look.frisur : e.frisur, bedeckt = ['strohhut', 'forscher', 'kappe', 'sterne'].includes(look.hut); let [nimm, st, band = []] = HAAR[bedeckt && f0 === 'hoch' ? 'kurz' : f0]; if (bedeckt && f0 === 'dutt') { st = [13]; band = []; } /* Unter dem Hut ist kein Platz für hohe Haare. */ const hf = HAARFARBEN[look.haar] ?? e.farbe, f = {}; for (const s of st) f['s' + s] = hf; for (const s of band) f['s' + s] = '#e0503c';
   const farben = { ...p.farben }; if (JACKEN[look.jacke]) for (const k of e.jacke) farben[k] = JACKEN[look.jacke]; return { ...p, farben, ohne: [...(p.ohne ?? []), ...e.haar], dazu: [{ nimm, nur: [...st, ...band], farben: f }], tasche: look.rucksack, hut: look.hut }; }
 const linear = v => (v / 255) ** 2.2, hell = l => .3 * l[0] + .59 * l[1] + .11 * l[2];
 /** Umgefärbte Kopie der Vorlage. Schattierungen der Vorlage bleiben erhalten. */
@@ -75,9 +75,9 @@ class Wesen extends T.Group {
   }
 }
 const stueck = l => { const m = new T.Mesh(eins(l), stoff); m.castShadow = true; return m; }, dunkler = f => '#' + new T.Color(f).multiplyScalar(.6).getHexString();
-const rucksack = f => stueck([teil(kasten(.2, .2, .09), f, [0, .265, -.165]), teil(kasten(.15, .09, .05), dunkler(f), [0, .225, -.225]), teil(kasten(.21, .04, .1), dunkler(f), [0, .355, -.165])]);
+export const rucksack = f => stueck([teil(kasten(.2, .2, .09), f, [0, .265, -.165]), teil(kasten(.15, .09, .05), dunkler(f), [0, .225, -.225]), teil(kasten(.21, .04, .1), dunkler(f), [0, .355, -.165])]);
 /** Besondere Rucksäcke */
-const TASCHEN = {
+export const TASCHEN = {
   flaschen: () => [teil(kasten(.2, .2, .09), '#3f9fae', [0, .265, -.165]), ...[-.066, 0, .066].flatMap(x => [teil(rund(.03, .03, .13, 8), '#a8e6ee', [x, .25, -.225]), teil(rund(.012, .03, .035, 8), '#a8e6ee', [x, .332, -.225]), teil(rund(.015, .015, .02, 6), ['#e0503c', '#f0b429', '#4a9a54'][Math.round(x / .066) + 1], [x, .357, -.225])])],
   korb: () => [teil(rund(.12, .09, .19, 10), '#b98a4e', [0, .24, -.19]), ...[.17, .215, .26, .305].map(y => teil(rund(.107 + (y - .17) * .13, .107 + (y - .17) * .13, .014, 10), '#8f6433', [0, y, -.19])), ...[[-.05, '#d8402f'], [.045, '#e8b52e'], [0, '#d8402f']].map(([x, f], i) => teil(ball(.045, 1), f, [x, .345, -.21 + i * .025]))],
   segel: () => [teil(kasten(.2, .22, .1), '#f4efe2', [0, .265, -.17]), ...[.2, .265, .33].map(y => teil(kasten(.205, .022, .105), '#2f6fa8', [0, y, -.17])), teil(rund(.045, .045, .2, 8), '#d8a24a', [0, .4, -.17], [0, 0, Math.PI / 2])],
@@ -85,12 +85,13 @@ const TASCHEN = {
   biene: () => [teil(ball(.12, 2), '#f0b429', [0, .27, -.2], [0, 0, 0], [.95, 1.1, .75]), ...[.22, .3].map(y => teil(rund(.116, .116, .03, 12), '#3b2c22', [0, y, -.2], [0, 0, 0], [.97, 1, .78])), ...[-1, 1].map(s => teil(ball(.06, 1), '#eaf6fb', [s * .13, .34, -.23], [0, 0, s * .5], [1.4, .7, .2]))],
 };
 /** Kopfbedeckungen in Kopfhöhe der Vorlage: Scheitel bei .67 */
-const HUETE = {
+export const HUETE = {
   taucher: () => [teil(kasten(.26, .115, .05), '#24303a', [0, .487, .175]), ...[-.06, .06].map(x => teil(kasten(.1, .08, .06), '#bfeaf6', [x, .487, .176])), teil(kasten(.35, .03, .35), '#24303a', [0, .487, 0]), teil(rund(.018, .018, .34, 7), '#f08a2c', [.19, .6, .06]), teil(rund(.02, .02, .05, 7), '#ffffff', [.19, .78, .06])],
   strohhut: () => [teil(rund(.27, .29, .025, 14), '#e3c777', [0, .645, .01]), teil(rund(.15, .185, .12, 14), '#ecd48c', [0, .71, .01]), teil(rund(.187, .19, .035, 14), '#a8483a', [0, .67, .01])],
   forscher: () => [teil(rund(.25, .265, .025, 14), '#a99468', [0, .628, .01]), teil(ball(.2, 2), '#c2ad7e', [0, .635, .01], [0, 0, 0], [1, .72, 1]), teil(rund(.203, .206, .035, 14), '#6b4a30', [0, .65, .01]), teil(rund(.045, .045, .04, 10), '#f0b429', [0, .69, .19], [Math.PI / 2 - .3, 0, 0])],
   kappe: () => [teil(ball(.2, 2), '#3f64a0', [0, .6, 0], [0, 0, 0], [1.02, .72, 1.04]), teil(kasten(.26, .02, .15), '#35568c', [0, .61, .25], [.12, 0, 0]), teil(rund(.022, .022, .03, 8), '#e8b52e', [0, .745, 0]), teil(ball(.045, 1), '#7ec26a', [0, .665, .185], [.3, 0, 0], [1, 1, .4])],
   kranz: () => [teil(new T.TorusGeometry(.215, .026, 6, 20).rotateX(Math.PI / 2), '#4f8a44', [0, .615, 0], [-.1, 0, 0]), ...Array.from({ length: 11 }, (_, i) => { const a = i * .5712, x = Math.sin(a) * .222, z = Math.cos(a) * .222, y = .625 + z * .1; return [...[0, 1, 2, 3, 4].map(j => teil(ball(.022, 0), ['#fffaf0', '#e0648a', '#f0b429', '#8f8ae0'][i % 4], [x + Math.cos(j * 1.257) * .026 * Math.cos(a), y + Math.sin(j * 1.257) * .026, z - Math.cos(j * 1.257) * .026 * Math.sin(a)])), teil(ball(.017, 0), i % 4 === 2 ? '#8a4a26' : '#f6d65a', [x * 1.09, y, z * 1.09])]; }).flat()],
+  sterne: () => [teil(rund(.27, .285, .025, 16), '#2f3f8a', [0, .645, .01]), teil(kegel(.19, .46, 14), '#3a4ca0', [0, .87, .01]), teil(rund(.19, .195, .04, 16), '#ffd23f', [0, .67, .01]), teil(new T.OctahedronGeometry(.05, 0), '#ffe38a', [0, 1.12, .01]), ...[[.4, .78, .148], [-.5, .82, .13], [2.4, .8, .14], [3.7, .76, .155], [.05, .93, .087], [5, .9, .1]].map(([a, y, r]) => teil(new T.OctahedronGeometry(.03, 0), '#ffe38a', [Math.sin(a) * r, y, Math.cos(a) * r]))],
   blaetter: () => [teil(rund(.2, .205, .05, 14), '#5a8a3c', [0, .62, 0]), ...Array.from({ length: 12 }, (_, i) => { const a = i * .5236, g = i % 2; return teil(ball(.075, 1), ['#d08a35', '#7cc255', '#c8502e', '#4f9a4a'][i % 4], [Math.sin(a) * .2, .67 + g * .035, Math.cos(a) * .2], [.25, a, 0], [.55, 1.25, .22]); })],
 };
 export class Mensch extends Wesen {
@@ -103,7 +104,7 @@ export class Mensch extends Wesen {
     if (plan.stuhl) { const s = new T.Mesh(koerper({ nimm: 'wheelchair' }), stoff); s.castShadow = true; k.add(s); }
     const i = new T.Group(); i.scale.setScalar(plan.mass); i.add(k); this.add(i); this.hoehe = (plan.stuhl ? .68 : .77) * plan.mass; this.kopf = kn.head; this.kopfUmkehr = sk.boneInverses[KNOCHEN.indexOf('head')];
     this.bewegen(bewegungen(!!plan.stuhl), k); if (plan.rucksack) { const r = new T.Group(); r.applyMatrix4(sk.boneInverses[KNOCHEN.indexOf('torso')]); r.add(TASCHEN[plan.tasche] ? stueck(TASCHEN[plan.tasche]()) : rucksack(plan.rucksack)); kn.torso.add(r); }
-    const hut = HUETE[plan.strohhut ? 'strohhut' : plan.hut]; if (hut) { const h = stueck(hut()); if (['strohhut', 'forscher', 'kappe'].includes(plan.hut)) { h.position.y = plan.hut === 'strohhut' ? .035 : .045; h.scale.set(1.12, 1, 1.12); } const g = new T.Group(); g.applyMatrix4(this.kopfUmkehr); g.add(h); kn.head.add(g); }
+    const hut = HUETE[plan.strohhut ? 'strohhut' : plan.hut]; if (hut) { const h = stueck(hut()); if (['strohhut', 'forscher', 'kappe', 'sterne'].includes(plan.hut)) { h.position.y = plan.hut === 'strohhut' ? .035 : .045; h.scale.set(1.12, 1, 1.12); } const g = new T.Group(); g.applyMatrix4(this.kopfUmkehr); g.add(h); kn.head.add(g); }
     if (plan.stuhl) { const b = new T.Box3().setFromObject(k.children[2]); k.position.y = -b.min.y; }
   }
   /** Gibt den Speicher der Grafikkarte frei. */

@@ -6,13 +6,15 @@ import { nochText } from './kiste.js';
 import { einTier, tierLeben } from './kleintiere.js';
 import { Tier } from './figuren.js';
 import { GARTEN as G } from './inhalte.js';
+import { bildchen } from './bilder.js';
+import { SCHLOSS, FUSS, SCHAUFEL, DREH } from './zeichen.js';
 const PI = Math.PI, HOECHST = 150, KLOETZE = 300, HERDE = 14, NAH = 5.7, B = .7, WEITE = 6;
 const weich = wachsstoff([.6, 2, 1]), flach = wachsstoff(null, undefined, T.DoubleSide), klotzstoff = wachsstoff([-.2, .3, .8]);
 const NUTZTIER = ['schaf', 'schwein', 'esel', 'pferd', 'milchkuh', 'zebra', 'reh'], KLEINTIER = ['igel', 'hase', 'frosch', 'eidechse', 'eichhorn'];
 const FARBEN = [['#d8577a', '#f6d65a'], ['#f4f0e4', '#e8b52e'], ['#7a78cf', '#f6e58a'], ['#f08a3c', '#7a4a26'], ['#c8402f', '#ffe27a']];
 const kreis = (n, r, f) => Array.from({ length: n }, (_, i) => f(Math.sin(i / n * 2 * PI) * r, Math.cos(i / n * 2 * PI) * r, i)).flat();
 /** art: [Platzbedarf, Hindernis, Bauplan]. v ist eine Zufallszahl für Farbe und Form. */
-const BAU = {
+export const BAU = {
   blume: [.2, 0, v => [[0, 0], [.2, .1], [-.16, .15], [.04, -.21]].map(([x, z], i) => BLUMEN[(v + i * (v % 3)) % 3]().rotateY(i * 2 + v).translate(x, 0, z)), flach],
   sonnenblume: [.25, 0, () => [[0, 0, 1.3], [.26, .1, 1]].flatMap(([x, z, h]) => [teil(rund(.022, .03, h, 6), '#4f8a44', [x, h / 2, z]), ...[.3, .5, .68].map((t, i) => teil(ball(.13, 1), '#5a9a4c', [x + (i % 2 ? -.12 : .12), h * t, z], [0, i, i % 2 ? -.4 : .4], [1.2, .14, .7])), ...[0, 1].flatMap(r => kreis(13, .15 - r * .02, (a, b, i) => { const w = i / 13 * 2 * PI + r * .24; return [teil(ball(.075, 1), r ? '#e8a92a' : '#f6cf3e', [x + Math.sin(w) * (.17 - r * .02), h + Math.cos(w) * (.17 - r * .02), z + .03 + r * .015], [0, 0, -w], [.42, 1.15, .2])]; })), teil(rund(.11, .11, .05, 14), '#5a3719', [x, h, z + .055], [PI / 2, 0, 0]), teil(rund(.06, .06, .05, 10), '#7a4e24', [x, h, z + .062], [PI / 2, 0, 0])])],
   busch: [.45, .4, v => [...krone([[0, .3, 0, .4], [.34, .24, .1, .3], [-.3, .26, -.08, .32], [.04, .22, .33, .28], [.02, .24, -.32, .29]]), ...kreis(13, .5, (x, z, i) => [teil(ball(.04, 1), v % 2 ? '#c8402f' : '#4a4fa8', [x * (.86 + i % 3 * .06), .2 + i % 4 * .1, z * (.86 + i % 3 * .06)])])]],
@@ -38,7 +40,7 @@ const BAU = {
 };
 /** Blöcke zum Stapeln. Kantenlänge B, Mitte im Ursprung. */
 const latten = (f, g, n = 4) => Array.from({ length: n }, (_, i) => teil(kasten(B, B / n - .012, B), i % 2 ? f : g, [0, -B / 2 + B / n * (i + .5), 0]));
-const KLOTZ = {
+export const KLOTZ = {
   holz: () => [...latten('#a87a4c', '#b98a58'), ...[-1, 1].flatMap(a => [-1, 1].map(b => teil(kasten(.07, B, .07), '#7a5638', [a * (B / 2 - .025), 0, b * (B / 2 - .025)])))],
   stein: () => [teil(kasten(B - .02, B - .02, B - .02), '#8f897f'), ...[0, 1, 2].flatMap(r => [0, 1].flatMap(i => { const y = -B / 2 + B / 3 * (r + .5), x = (i - .5) * B / 2 + (r % 2 ? .06 : -.06), f = ['#b8b1a5', '#a8a196', '#c4bdb1'][(r + i) % 3], b = B / 2 - .16 / 2; return [teil(kasten(b, .2, B + .015), f, [x, y, 0]), teil(kasten(B + .015, .2, b), f, [0, y, x])]; }))],
   stroh: () => [teil(kasten(B, B, B), '#e3c25c'), ...[-.2, 0, .2].map(y => teil(kasten(B + .01, .03, B + .01), '#cfa943', [0, y, 0])), ...[-.17, .17].map(x => teil(kasten(.035, B + .02, B + .02), '#a8483a', [x, 0, 0]))],
@@ -51,7 +53,7 @@ const KLOTZ = {
 /** Hier muss der Weg frei bleiben: [Ort, Umkreis] */
 const FREI = { fernrohr: 2.4, rat: 3.4, bank: 3, bruecke: 2.6, theater: 3, schule: 5.6, labor: 2.8, see: 1.6, start: 1, steg: 2, imkerei: 1.6 };
 
-export function garten(K, steht) {
+export function garten(K, steht, tiere) {
   const gruppe = new T.Group(), da = []; K.welt.gebaut.add(gruppe); let an = null, gaeste = [], offen = false;
   const { el, knopf } = K, leiste = K.$('garten'), abstand = (a, b) => a.distanceTo(b) * R;
   let letzt = null;
@@ -73,6 +75,7 @@ export function garten(K, steht) {
     if (K.stand.kloetze.some(o => [1, 2, 3, 4, 5, 6].every(i => o[i] === e[i]))) return; if (!e[6]) { const n = passt(d, null); if (n) return K.melde(n, 2.4); } K.stand.kloetze.push(e); letzt = e; K.sichern(); kloetzeZeigen(); stand(); lehren(); }
   const passt = (d, art) => { if (land(d) < .16 || deck(d) > 0) return G.nein.wasser; if (!begehbar(d)) return G.nein.steil; const [x, z] = karte(d), r = art ? BAU[art]?.[0] ?? .4 : .34;
     if (Object.entries(FREI).some(([k, w]) => Math.hypot((ORT[k] ?? [-3.4, 17.6])[0] - x, (ORT[k] ?? [-3.4, 17.6])[1] - z) < w * .85 + r * .3) || x < -12.6 && x > -26 && Math.abs(z) < 1.2 + r || steht().some(p => Math.hypot(p[0] - x, p[1] - z) < .9 + r)) return G.nein.weg;
+    if ((!art || BAU[art]?.[1]) && tiere().some(p => Math.hypot(p[0] - x, p[1] - z) < .3 + r)) return G.nein.tier;
     if (abstand(d, K.ich.d) < r + .35) return G.nein.ihr; if (da.some(o => !o.tierisch && abstand(o.d, d) < (r + BAU[o.art][0]) * (art === 'weg' || o.art === 'weg' ? .5 : .8)) || hindernisse.some(o => !o.f && !o.weg && !(!art && klotzH.includes(o)) && abstand(o.d, d) < o.r + r * .7)) return G.nein.voll; return ''; };
   /** Wer findet hier, was er braucht? Alles muss nah beieinander sein. */
   const zuhause = braucht => { for (const o of da) { const um = da.filter(p => abstand(p.d, o.d) < NAH); if (braucht.every(([arten, n]) => um.filter(p => arten.includes(p.art)).length >= n) && braucht[0][0].includes(o.art)) return o; } return null; };
@@ -85,20 +88,20 @@ export function garten(K, steht) {
     for (const k of Object.keys(G.gaeste)) { if (gaeste.some(g => g.k === k) || !zuhause(G.gaeste[k][2])) continue; const g = einziehen(k); if (leise) continue; const neu = !K.stand.gaeste.includes(k); K.jubel(g.d, 30); if (!neu) { K.melde(G.wieder(K.nenne('+' + k, g.name)), 4); continue; }
       K.stand.gaeste.push(k); K.sichern(); if (uebt) continue; const alle = K.stand.gaeste.length === Object.keys(G.gaeste).length; K.fund(G.neu(g.name, K.stand.gaeste.length, Object.keys(G.gaeste).length), G.gaeste[k][3], [G.benennen, () => { leiste.hidden = true; K.sperren(); K.taufen('+' + k, g.name, G.gaeste[k][3]).then(() => oeffnen(true)); }], alle ? 14 : 9, alle ? G.alle[1] : ''); if (offen) bauen(); waehlen(an); }
   }
-  const stand = () => { const z = K.$('ziel'); z.replaceChildren(el('div', '', an === 'weg-' ? G.wegnehmen : an ? G.setzen(G.dinge[an][1]) : G.laufen)); const w = Object.entries(G.gaeste).filter(([k]) => !K.stand.gaeste.includes(k)), n = w.find(([, g]) => g[2].every(([arten]) => arten.some(a => !G.ab[a] || !noch(a)))) ?? w[0]; z.append(el('div', 'wunsch', n ? G.wunsch(n[1][1], n[1][0]) : G.alleDa), ...(n ? [el('div', 'klein', n[1][4])] : [])); };
+  const stand = () => { const z = K.$('ziel'); z.replaceChildren(el('div', '', an === 'weg-' ? G.wegnehmen : an ? G.setzen(G.dinge[an][1]) : G.laufen)); const w = Object.entries(G.gaeste).filter(([k]) => !K.stand.gaeste.includes(k)), n = w.find(([, g]) => g[2].every(([arten]) => arten.some(a => !G.ab[a] || !noch(a)))) ?? w[0]; const wu = el('div', 'wunsch mitbild'); if (n) wu.append(bildchen(n[1][1])); wu.append(n ? G.wunsch(n[1][0]) : G.alleDa); z.append(wu, ...(n ? [el('div', 'klein', n[1][4])] : [])); };
   /* ---- Der geführte Einstieg: drei Blumen, Schmetterlinge, zwei Blöcke ---- */
   let uebt = '', karte1 = null, hand = null; const U = G.uebung;
   const haufen = () => Math.max(0, ...da.filter(o => ['blume', 'sonnenblume'].includes(o.art)).map(o => da.filter(p => ['blume', 'sonnenblume'].includes(p.art) && abstand(p.d, o.d) < NAH).length));
   const lehreWeg = () => { karte1?.remove(); hand?.remove(); karte1 = hand = null; };
-  const punkteZeigen = (n, von, voll) => { const p = karte1.querySelector('.punkte'); p.replaceChildren(...Array.from({ length: von }, (_, i) => el('i', i < n ? 'da' : '', voll))); };
+  const punkteZeigen = (n, von, voll) => { const p = karte1.querySelector('.punkte'); p.replaceChildren(...Array.from({ length: von }, (_, i) => { const e = el('i', i < n ? 'da' : ''); e.append(bildchen(voll)); return e; })); };
   /** Die nächste freie Wiese, auf der ringsum gepflanzt werden darf */
   function wiese() { let best = null, meist = 0; const [x0, z0] = karte(K.ich.d), muell = K.welt.streu.filter((s, i) => !K.stand.muell.includes(i)); for (let r = 0; r < 24; r += .8) for (let i = 0; i < 12; i++) { const x = x0 + Math.cos(i * .524) * r, z = z0 + Math.sin(i * .524) * r, c = richtung(x, z); if (!begehbar(c) || hindernisse.some(h => h.d.distanceTo(c) * R < h.r + .4) || muell.some(s => abstand(s.d, c) < 4)) continue; let gut = 0; for (let j = 0; j < 30 && j - gut < 6; j++) { const w = j * 2.4, l = .8 + j % 5 * .6; if (!passt(richtung(x + Math.cos(w) * l, z + Math.sin(w) * l), 'blume')) gut++; } if (gut === 30) return [x, z]; if (gut > meist) { meist = gut; best = [x, z]; } if (!r) break; } return best; }
   function fuehren(k) { uebt = k; offen = true; an = k; K.loslassen(); K.$('knoepfe').hidden = K.$('ziel').hidden = true; leiste.hidden = false; const w = el('div', 'dinge'), t = taste(k, ...G.dinge[k]); t.setAttribute('aria-pressed', 'true'); w.append(t); leiste.replaceChildren(w); leiste.classList.add('klein1');
     lehreWeg(); karte1 = el('div', 'gartenlehre'); karte1.id = 'lehre'; karte1.setAttribute('role', 'status'); karte1.append(el('div', 'punkte'), el('b', '', U[k][0]), el('p', '', U[k][1]), knopf(U.spaeter, () => { uebt = ''; lehreWeg(); schliessen(); })); hand = el('div', 'tipp'); hand.id = 'geste'; hand.innerHTML = HAND; document.body.append(hand, karte1); lehren(true); }
   /** Nach jedem Setzen: Ist die kleine Aufgabe geschafft? */
   function lehren(erst) { if (!uebt) return; if (!erst) { hand?.remove(); hand = null; }
-    if (uebt === 'blume') { const n = Math.min(3, haufen()), alle = da.filter(o => o.art === 'blume').length; punkteZeigen(n, 3, '🌷'); if (!erst && alle > n && n < 3) K.melde(U.naeher, 2.4); if (gaeste.some(g => g.k === 'falter')) szene1(); }
-    else { const n = K.stand.kloetze.some(e => e[6] > 0) ? 2 : K.stand.kloetze.length ? 1 : 0; punkteZeigen(n, 2, '🟫'); if (n === 2) szene2(); } }
+    if (uebt === 'blume') { const n = Math.min(3, haufen()), alle = da.filter(o => o.art === 'blume').length; punkteZeigen(n, 3, 'g:blume'); if (!erst && alle > n && n < 3) K.melde(U.naeher, 2.4); if (gaeste.some(g => g.k === 'falter')) szene1(); }
+    else { const n = K.stand.kloetze.some(e => e[6] > 0) ? 2 : K.stand.kloetze.length ? 1 : 0; punkteZeigen(n, 2, 'g:holz'); if (n === 2) szene2(); } }
   const kreisen = (m, weit, hoch) => { const s = K.uhr, a = K.tangente(K.kam.vor.clone(), m).negate(); K.kam.fest = () => { const v = a.clone().applyAxisAngle(m, (K.uhr - s) * .16); return { p: K.ueberBoden(K.auf(m, hoch).addScaledVector(v, weit)), l: K.auf(m, .35), o: m, fov: 45, k: 3 }; }; };
   async function feiern(m, weit, hoch) { uebt = ''; await K.warte(.7); lehreWeg(); leiste.hidden = true; leiste.classList.remove('klein1'); offen = false; K.sperren(); kreisen(m, weit, hoch); K.jubel(m, 50); K.ich.pose = 'Cheering'; await K.warte(2.4); K.ich.pose = ''; }
   async function szene1() { const g = gaeste.find(g => g.k === 'falter'); await feiern(g.d, 3.4, 1.7); await K.sage(...U.falter); await K.sage(...U.falter2); fuehren('holz'); }
@@ -106,16 +109,16 @@ export function garten(K, steht) {
   async function ueben() { K.sperren(); const w = wiese(); if (w) { const [x, z] = karte(K.ich.d); if (Math.hypot(w[0] - x, w[1] - z) > .1) { const v = K.kam.vor; K.hinstellen(K.ich, w[0], w[1], w[0] + (w[0] - x || .1), w[1] + (w[1] - z || .1)); v.copy(K.ich.vor); } } if (gaeste.some(g => g.k === 'falter')) return fuehren('holz'); K.kam.fest = null; await K.sage(...U.anfang); fuehren('blume'); }
   let gruppeAn = Object.keys(G.gruppen)[0], dreh = 0; const tierart = k => NUTZTIER.includes(k) || KLEINTIER.includes(k), noch = k => K.bedingung(G.ab[k]);
   const waehlen = k => { an = k; for (const b of leiste.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', b.dataset.k === (k ?? '')); stand(); };
-  const taste = (k, bild, name) => { const n = k && G.ab[k] ? noch(k) : 0, b = knopf('', () => { if (n) K.melde(G.zu(name, nochText(G.ab[k], n)), 2.6); else waehlen(k); }); b.dataset.k = k ?? ''; b.append(el('span', 'zeichen', n ? '🔒' : bild), name, ...(n ? [el('small', '', nochText(G.ab[k], n))] : [])); if (n) b.classList.add('zu'); return b; };
+  const taste = (k, bild, name) => { const n = k && G.ab[k] ? noch(k) : 0, b = knopf('', () => { if (n) K.melde(G.zu(name, nochText(G.ab[k], n)), 2.6); else waehlen(k); }); b.dataset.k = k ?? ''; const z = el('span', 'zeichen'); if (bild[0] === '<') z.innerHTML = bild; else z.append(bildchen(bild)); if (n) { const i = el('span', 'schloss'); i.innerHTML = SCHLOSS; z.append(i); } b.append(z, name, ...(n ? [el('small', '', nochText(G.ab[k], n))] : [])); if (n) b.classList.add('zu'); return b; };
   /** Dreht das, was zuletzt hingestellt wurde, und alle weiteren Blöcke. */
   function drehen() { if (Array.isArray(letzt)) { letzt[7] = dreh = (letzt[7] + 1) % 4; kloetzeZeigen(); } else if (letzt?.m) { const e = K.stand.garten[da.indexOf(letzt)]; e[4] = Math.round(((e[4] ?? e[3] * .7) + PI / 4) * 100) / 100; stellen(letzt.m, e[1], e[2], e[4], -.02); } else dreh = (dreh + 1) % 4; K.sichern(); }
   function bauen() {
     const tabs = el('div', 'faecher'); for (const g of Object.keys(G.gruppen)) { const b = knopf(g, () => { gruppeAn = g; bauen(); const erst = G.gruppen[g].find(k => !noch(k)); waehlen(erst ?? null); }); b.setAttribute('aria-pressed', g === gruppeAn); tabs.append(b); }
     const wahl = el('div', 'dinge'); wahl.append(...G.gruppen[gruppeAn].map(k => taste(k, ...G.dinge[k])));
-    const u = el('div', 'reihe'); u.append(taste(null, '👣', 'Laufen'), taste('weg-', '🧤', 'Wegnehmen'), knopf('↻ ' + G.drehen, drehen), knopf(G.knopfGaeste, gaesteListe), knopf(G.knopfSchauen, anschauen), knopf('Fertig', schliessen, 'haupt')); leiste.replaceChildren(tabs, wahl, u); }
+    const u = el('div', 'reihe'), drehK = knopf('', drehen), di = el('span', 'zeichen'); di.innerHTML = DREH; drehK.append(di, G.drehen); u.append(taste(null, FUSS, 'Laufen'), taste('weg-', SCHAUFEL, 'Wegnehmen'), drehK, knopf(G.knopfGaeste, gaesteListe), knopf(G.knopfSchauen, anschauen), knopf('Fertig', schliessen, 'haupt')); leiste.replaceChildren(tabs, wahl, u); }
   function oeffnen(zurueck) { offen = true; K.loslassen(); K.$('knoepfe').hidden = true; leiste.hidden = false; bauen(); if (!zurueck) { gruppeAn = 'Pflanzen'; bauen(); an = 'blume'; } waehlen(an); }
   function schliessen() { offen = false; leiste.hidden = true; K.loslassen(); }
-  function gaesteListe() { leiste.hidden = true; K.sperren(); const l = el('div', 'buch'); for (const [k, [name, bild, , , rat]] of Object.entries(G.gaeste)) { const hier = gaeste.some(g => g.k === k), war = K.stand.gaeste.includes(k), a = el('section', war ? '' : 'zu'); a.append(el('h3', '', `${bild} ${K.nenne('+' + k, name)}${hier ? ' ✓' : ''}`), el('p', '', rat)); l.append(a); } K.zeige('mitte gross', el('h2', '', G.knopfGaeste), el('p', '', G.erklaerung), l, K.reihe(knopf('Weiter gärtnern', () => oeffnen(true), 'haupt'))); K.fokus(); }
+  function gaesteListe() { leiste.hidden = true; K.sperren(); const l = el('div', 'buch'); for (const [k, [name, bild, , , rat]] of Object.entries(G.gaeste)) { const hier = gaeste.some(g => g.k === k), war = K.stand.gaeste.includes(k), a = el('section', war ? '' : 'zu'); const h = el('h3', 'mitbild'); h.append(bildchen(bild, war ? '' : 'schatten'), `${K.nenne('+' + k, name)}${hier ? ' ✓' : ''}`); a.append(h, el('p', '', rat)); l.append(a); } K.zeige('mitte gross', el('h2', '', G.knopfGaeste), el('p', '', G.erklaerung), l, K.reihe(knopf('Weiter gärtnern', () => oeffnen(true), 'haupt'))); K.fokus(); }
   /** Einmal rundherum schauen, ohne Knöpfe im Bild. Gut für ein Bildschirmfoto. */
   function anschauen() { leiste.hidden = true; K.sperren(); const m = da.length ? da.reduce((a, o) => abstand(o.d, K.ich.d) < 9 ? a.add(o.d) : a, K.ich.d.clone()).normalize() : K.ich.d.clone(), s = K.uhr, a = K.tangente(K.kam.vor.clone(), m).negate(); K.kam.fest = () => { const v = a.clone().applyAxisAngle(m, (K.uhr - s) * .22); return { p: K.ueberBoden(K.auf(m, 4.2).addScaledVector(v, 7.5)), l: K.auf(m, .5), o: m, fov: 50, k: 3 }; }; K.himmelstext(G.schauen); K.warte(2.6).then(() => K.himmelstext('')); K.tippen1(() => { K.himmelstext(''); K.kam.neu = true; oeffnen(true); }); }
   return {

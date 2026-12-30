@@ -1,0 +1,19 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Bilder erzeugen</title><body style="background:#cfe6c0;font:14px sans-serif"><p id="s">Lädt …</p>
+<script type="module">
+/* Werkzeug: zeichnet alle kleinen Modelle in ein einziges Bild. Das Ergebnis liegt in bilder/symbole.webp, die Reihenfolge steht in bilder.js. */
+import * as T from './vendor/three.js';
+import { modelleLaden } from './figuren.js';
+import { NAMEN, SPALTEN, KANTE } from './bilder.js';
+const { modell, blickAuf, DINGE, EXTRA } = await import('./symbole.js'); await modelleLaden();
+const G = 384, r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(G, G, false); r.setClearColor(0, 0);
+const s = new T.Scene(), k = new T.PerspectiveCamera(22, 1, .1, 50); s.add(new T.HemisphereLight('#ffffff', '#b9a890', 2.1)); const l = new T.DirectionalLight('#fff3dc', 2.4); l.position.set(-3, 5, 5); s.add(l);
+const a = document.createElement('canvas'); a.width = SPALTEN * KANTE; a.height = Math.ceil(NAMEN.length / SPALTEN) * KANTE; const c = a.getContext('2d'); c.imageSmoothingQuality = 'high'; const fehler = [];
+NAMEN.forEach((n, i) => { try {
+  const o = modell(n), [dreh, hoch] = blickAuf(n), h = new T.Group(); h.add(o); h.rotation.y = dreh; s.add(h); s.updateMatrixWorld(true); const p = new T.Vector3(), m = new T.Vector3(), rahmen = o.children[0].children[0].userData.rahmen; let R = 0;
+  k.position.set(0, Math.sin(hoch), Math.cos(hoch)).multiplyScalar(4); k.lookAt(0, 0, 0); k.updateMatrixWorld(); const inv = k.matrixWorldInverse, x = [9, -9, 9, -9];
+  if (rahmen) { const i0 = o.children[0]; m.set(rahmen[0], rahmen[1], rahmen[2]).multiplyScalar(1); i0.children[0].localToWorld(m); R = rahmen[3] * i0.scale.x; }
+  else { o.traverse(q => { if (!q.isMesh) return; const at = q.geometry.attributes.position; for (let j = 0; j < at.count; j += Math.max(1, at.count >> 11)) { if (q.isSkinnedMesh) q.getVertexPosition(j, p); else p.fromBufferAttribute(at, j); p.applyMatrix4(q.matrixWorld).applyMatrix4(inv); x[0] = Math.min(x[0], p.x); x[1] = Math.max(x[1], p.x); x[2] = Math.min(x[2], p.y); x[3] = Math.max(x[3], p.y); } }); m.set((x[0] + x[1]) / 2, (x[2] + x[3]) / 2, 0).applyQuaternion(k.quaternion); R = Math.max(x[1] - x[0], x[3] - x[2]) / 2 * 1.09; }
+  k.position.add(m); const w = R / Math.tan(11 * Math.PI / 180); k.position.sub(m).normalize().multiplyScalar(w).add(m); k.updateMatrixWorld(); r.render(s, k); s.remove(h);
+  c.drawImage(r.domElement, i % SPALTEN * KANTE + 3, (i / SPALTEN | 0) * KANTE + 3, KANTE - 6, KANTE - 6); } catch (e) { fehler.push(n + ': ' + e.message); } });
+document.body.append(a); window.blatt = a; window.fehler = fehler; const da = Object.keys({ ...DINGE, ...EXTRA }); window.fehlt = da.filter(n => !NAMEN.includes(n)); document.getElementById('s').textContent = `${NAMEN.length} Bilder. Fehler: ${fehler.join(' | ') || 'keine'}. Nicht im Bild: ${window.fehlt.join(', ') || 'nichts'}`; window.fertig = true;
+</script></body></html>

@@ -51,26 +51,13 @@ button.fertig:disabled{opacity:1;background:#e2f1e6;border-color:var(--gruen)}
 .code{font:700 24px ui-monospace,Consolas,monospace;letter-spacing:.12em}
 input{font:700 26px ui-monospace,Consolas,monospace;letter-spacing:.15em;text-transform:uppercase;padding:10px 14px;border:2px solid var(--rand);border-radius:12px;width:200px;color:inherit;background:#fff;user-select:text;-webkit-user-select:text}
 .laborkopf{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.fund{min-height:54px;font-weight:600}
-.labor{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:46dvh;overflow:auto;padding:4px;align-content:start}
-.labor button{padding:6px 4px;font-size:15px;line-height:1.2}.labor .zeichen{display:block;font-size:30px;line-height:1.25}.labor button[aria-pressed=true]{background:#e2f1e6;border-color:var(--gruen)}.labor .neu{border-color:#e0a22f;background:#fff4d6}
 @media(max-width:640px){.buch,.wahl.drei{grid-template-columns:1fr}}
 @media(max-height:620px){.kehrvers,.merksatz{font-size:18px}.satz b{font-size:20px}}
 
-.ziele{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px}.ziele b{margin-right:6px}.ziele span{border:2px dashed var(--rand);border-radius:99px;padding:2px 12px;font-size:16px}.ziele .da{border-style:solid;border-color:var(--gruen);background:#e2f1e6}
-.gruppen{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#tafel .gruppen button{padding:5px 12px;min-height:40px;font-size:16px}.gruppen button[aria-pressed=true]{background:var(--gruen);color:#fff;border-color:var(--gruen)}
-.labor .sorge{border-color:#b5482f;background:#fdeae4}.labor .heil{border-color:var(--gruen)}.werkstatt .labor{height:38dvh;max-height:38dvh}.werkstatt .fund{min-height:52px;margin-bottom:8px!important}
-.werkstatt .labor{grid-auto-rows:minmax(76px,max-content)}
 
-/* Mischschale im Staunlabor */
-.laboroben{display:flex;gap:16px;align-items:center;margin-bottom:8px}.laboroben .fund{flex:1;margin:0!important}
-.mix{position:relative;flex:none;width:150px;height:64px}.mix span{position:absolute;top:2px;font-size:32px;line-height:1}.mix .schale{width:60px;height:60px;border:2px dashed var(--rand);border-radius:50%;background:#fff;display:grid;place-items:center}.mix .links{left:0}.mix .rechts{right:0}
-.mix .ergebnis{left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;background:#fff4d6;border:3px solid #e0a22f;border-radius:99px;padding:9px 12px;font-size:34px;white-space:nowrap}
-.treffer .links{animation:vonlinks .32s ease-in both}.treffer .rechts{animation:vonrechts .32s ease-in both}.treffer .ergebnis{animation:plopp .45s .28s cubic-bezier(.2,1.7,.4,1) both}
 .daneben .links{animation:prallt .4s both}.daneben .rechts{animation:prallt2 .4s both}
 @keyframes vonlinks{to{transform:translateX(45px) scale(.5);opacity:0}}@keyframes vonrechts{to{transform:translateX(-45px) scale(.5);opacity:0}}@keyframes plopp{from{transform:translate(-50%,-50%) scale(0) rotate(-25deg)}}
 @keyframes prallt{40%{transform:translateX(16px)}70%{transform:translateX(-5px)}}@keyframes prallt2{40%{transform:translateX(-16px)}70%{transform:translateX(5px)}}
-.labor .erforscht{background:#f6f1e6;color:#5d666e}.labor .erforscht .zeichen{opacity:.55}.labor .neu{animation:neu .5s .3s both}@keyframes neu{50%{transform:scale(1.12)}}
-@media(prefers-reduced-motion:reduce){.mix *,.labor .neu{animation-duration:.01s!important;animation-delay:0s!important}}
 
 /* Garten, Tiernamen, Erfindungen */
 #garten{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(1080px,calc(100vw - 24px));background:var(--papier);border-radius:18px;padding:10px 12px;box-shadow:0 10px 40px #0b1c2c55}
@@ -149,7 +136,6 @@ textarea,input{border-radius:16px;border-width:3px}
 #meldung{border:3px solid #fff;border-radius:99px;box-shadow:0 5px 0 #1c552e55;padding:8px 22px}
 #tafel.titel{border:0;box-shadow:none;background:none;border-radius:0}#tafel.titel button{box-shadow:0 5px 0 #060d1c}#tafel.titel button.haupt{background:linear-gradient(#ffe08a,#ffc94d);box-shadow:0 5px 0 #b57d18}
 .rahmen .wie{box-shadow:0 5px 0 #134a69}.rahmen .warum{box-shadow:0 5px 0 #6d3f05}
-.labor button,.kleider button,#garten .dinge button{box-shadow:0 3px 0 #d9bd8c;border-radius:16px}.kleider,#garten .dinge,.labor{padding-bottom:8px}
 button[aria-pressed=true]{box-shadow:0 3px 0 var(--gruen)!important;border-color:var(--gruen)}.faecher button{box-shadow:0 3px 0 #d9bd8c}.faecher{padding-bottom:7px}
 #tun,#tauchtun{border-radius:99px;border:4px solid #fff;font-size:22px;padding:12px 32px}
 /* Runde Bildknöpfe oben */
@@ -179,3 +165,35 @@ button[aria-pressed=true]{box-shadow:0 3px 0 var(--gruen)!important;border-color
 @media(prefers-reduced-motion:reduce){#geschenk *,#flug,#knoepfe .bild{animation-duration:.01s!important;animation-iteration-count:1!important}}
 body:has(#lehre) #meldung{top:196px}
 #ziel{max-width:min(480px,calc(100vw - 580px))}
+/* Kleine 3D-Bilder */
+.bildchen{display:inline-block;width:1em;height:1em;font-size:44px;line-height:1;flex:none;vertical-align:middle;background:url(bilder/symbole.webp) no-repeat}
+.schatten{filter:brightness(0);opacity:.28}.zeichen{position:relative}.schloss{position:absolute;right:50%;bottom:-6px;margin-right:-34px;line-height:0}
+.kleider .zeichen{height:54px;line-height:0}.kleider .bildchen{font-size:54px}.kleider .farbe{height:46px;width:46px;margin:4px auto}.kleider .zu .bildchen,#garten .zu .bildchen{opacity:.45}
+#garten .zeichen{line-height:0;height:48px}#garten .bildchen{font-size:48px}#garten .reihe .zeichen{display:inline-block;height:26px;vertical-align:middle}#garten .reihe button{display:inline-flex;align-items:center}
+#geschenk .zeichen{line-height:0}#geschenk .zeichen .bildchen{font-size:88px}
+.mitbild{display:flex;align-items:center;gap:8px}#ziel .wunsch .bildchen{font-size:34px}.buch h3 .bildchen{font-size:46px}#fund>.bildchen{float:left;font-size:72px;margin:0 12px 4px 0}
+#lehre.gartenlehre .punkte i .bildchen{font-size:38px}#ziel .weg span{line-height:0}
+.tierreihe{display:flex;flex-wrap:wrap;gap:8px 6px;margin:6px 0}.tierreihe span:not(.bildchen){width:104px;text-align:center;font-size:15px;line-height:1.2}.tierreihe .bildchen{display:block;font-size:58px;margin:0 auto 2px}
+/* Das Staunlabor: links der Planet, rechts das Regal */
+#tafel.laborraum{inset:0;transform:none;width:auto;max-height:none;overflow:visible;padding:0;background:none;border:0;box-shadow:none;border-radius:0;pointer-events:none;transition:opacity .25s}#tafel.laborraum>*{pointer-events:auto}#tafel.weg{opacity:0;visibility:hidden}
+.laborschild{position:absolute;left:17px;top:17px;width:300px;background:var(--papier);border:4px solid var(--holz);border-radius:20px;box-shadow:0 0 0 3px var(--holz2),0 8px 20px #0006;padding:8px 16px 12px}.laborschild h2{display:inline}.laborschild .zahl{float:right;font-size:16px;line-height:30px;color:var(--gruen)}
+.strich{clear:both;height:16px;margin-top:6px;border:3px solid #c9a873;border-radius:99px;background:#ead9b5;overflow:hidden}.strich i{display:block;height:100%;border-radius:99px;background:linear-gradient(#a4e070,#5fb23e);transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+.tisch{position:absolute;left:17px;bottom:17px;width:calc(43vw - 34px);text-align:center}.tisch .satz{color:var(--tinte);text-shadow:none;background:var(--papier);border:4px solid var(--holz);border-radius:20px;box-shadow:0 0 0 3px var(--holz2),0 8px 20px #0006;padding:10px 16px;margin:14px 0 0!important;min-height:78px;display:grid;place-items:center;font-weight:650;font-size:19px;line-height:1.3;max-width:none!important}.tisch .satz.da{animation:lobt .3s}.tisch .witz{background:#fff0b8}.tisch>button{margin-top:12px}
+.mix{display:flex;justify-content:center;align-items:center;gap:12px}.mix .schale{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#fffdf4 52%,#ecd9ae);border:6px solid var(--holz);box-shadow:0 0 0 3px var(--holz2),0 8px 0 #4d2d16,0 14px 22px #0007}.mix .bildchen{font-size:86px;animation:plopp .3s cubic-bezier(.2,1.7,.4,1)}.mix .plus{color:#fff;font-size:44px;font-weight:800;line-height:1;text-shadow:0 3px 0 #0b1c2c}
+.mix.eins .schale:last-child{animation:wartet 1.1s infinite}@keyframes wartet{50%{box-shadow:0 0 0 3px var(--holz2),0 0 0 11px #ffe38a99,0 8px 0 #4d2d16}}
+.mix.treffer .schale:first-child{animation:nachrechts .55s ease-in both}.mix.treffer .schale:last-child{animation:nachlinks .55s ease-in both}@keyframes nachrechts{40%{transform:translateX(-22px) rotate(-14deg)}100%{transform:translateX(82px) scale(1.12);filter:brightness(1.7)}}@keyframes nachlinks{40%{transform:translateX(22px) rotate(14deg)}100%{transform:translateX(-82px) scale(1.12);filter:brightness(1.7)}}
+.mix.daneben .schale{animation:nein .4s}@keyframes nein{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}.mix.witzig .schale{animation:kichert .8s}@keyframes kichert{20%,60%{transform:rotate(-14deg) translateY(-8px)}40%,80%{transform:rotate(14deg)}}
+.schrank{position:absolute;right:17px;top:17px;bottom:17px;width:calc(57vw - 24px);display:flex;flex-direction:column;background:var(--papier);border:5px solid var(--holz);border-radius:24px;box-shadow:0 0 0 3px var(--holz2),0 10px 26px #0007;padding:12px 14px}
+.reise{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:flex-start;background:#fdeab8;border-radius:16px;padding:8px 12px}.reise>b{width:100%;color:#8a4a10;font-size:18px}.ziel{width:88px;text-align:center;font-size:14px;line-height:1.15;font-weight:650;color:#7a5a3c}.ziel .bildchen{display:block;margin:0 auto 2px;font-size:50px;filter:brightness(0);opacity:.28}.ziel.da{color:var(--gruen)}.ziel.da .bildchen{filter:none;opacity:1;animation:lobt .5s}.ziel.paket{width:52px}
+.regal{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}#tafel .regal button{display:flex;align-items:center;gap:4px;padding:2px 7px;min-height:46px;border-radius:14px;font-size:16px;box-shadow:0 3px 0 #d9bd8c}#tafel .regal button[aria-pressed=true]{background:var(--gruen);color:#fff;padding-right:12px}.regal .bildchen{font-size:36px}.regal .zu .bildchen{filter:brightness(0);opacity:.3}
+.faecher2{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));grid-auto-rows:minmax(104px,max-content);gap:9px 8px;align-content:start;padding:4px 4px 10px}
+#tafel .faecher2 button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px 6px;font-size:15px;line-height:1.12;border-radius:18px;box-shadow:0 4px 0 #d9bd8c;overflow-wrap:anywhere;hyphens:auto}.faecher2 .bildchen{font-size:66px}#tafel .faecher2 button[aria-pressed=true]{background:#e2f1e6}
+#tafel .faecher2 .neu{border-color:#ffc22e;background:#fff3c4;animation:neu .5s .2s both}@keyframes neu{50%{transform:scale(1.12)}}#tafel .faecher2 .sorge{border-color:#c8503c;background:#fde6de}#tafel .faecher2 .heil{border-color:var(--gruen)}.faecher2 .erforscht{color:#6b5a4a!important}.faecher2 .erforscht .bildchen{opacity:.5}
+.faecher2 .zeig,.schrank button.neu{animation:zeigt 1s ease-in-out infinite!important;border-color:#ffb52e!important}@keyframes zeigt{50%{transform:translateY(-6px) scale(1.05);box-shadow:0 0 0 6px #ffd34d88,0 9px 0 #d9bd8c}}
+.geheim{grid-column:1/-1;text-align:center;color:#8a7358;font-weight:650;padding:8px;border:3px dashed var(--rand);border-radius:16px;align-self:start}.faecher2 .zwei{white-space:nowrap}.faecher2 .zwei .bildchen{font-size:46px}.schrank .reihe{margin-top:8px;flex-wrap:nowrap}
+/* Etwas Neues im Labor: Das Modell selbst zeichnet die 3D-Bühne. */
+#entdeckt{position:fixed;inset:0;z-index:6;color:#fff;text-align:center;overflow:hidden}#entdeckt .band{position:absolute;left:50%;top:9%;transform:translateX(-50%);background:#e8563f;border:4px solid #fff;border-radius:99px;padding:4px 30px;font-size:26px;font-weight:800;white-space:nowrap;box-shadow:0 6px 0 #0004;animation:band .4s cubic-bezier(.2,1.7,.4,1)}@keyframes band{from{transform:translateX(-50%) scale(.3)}}
+.fundkarte{position:absolute;left:50%;bottom:26px;width:min(640px,86vw);transform:translateX(-50%);animation:karte .45s .15s cubic-bezier(.2,1.4,.4,1) both}@keyframes karte{from{transform:translate(-50%,60px);opacity:0}}.fundkarte h2{font-size:46px;line-height:1.1;margin:0 0 6px;text-shadow:0 4px 0 #0b1c2c}.fundkarte p{font-size:21px;line-height:1.35;font-weight:600;margin:0 0 12px;text-shadow:0 2px 6px #0b1c2c}.fundkarte .ok{display:inline-block;background:var(--gruen);border:3px solid #fff;border-radius:99px;padding:3px 18px;font-size:18px;text-shadow:none}.fundkarte button{display:block;margin:0 auto;min-width:180px;font-size:21px}
+.erfindung{display:flex;justify-content:center;align-items:center;gap:14px;font-size:34px}.erfindung .bildchen{font-size:96px}
+@media(prefers-reduced-motion:reduce){.mix *,.mix,.faecher2 *,.schrank button,#entdeckt *,.tisch .satz{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+#tafel .faecher2 .lang{font-size:13px}

@@ -1,7 +1,8 @@
 /* Freischalten und Kleiderkiste. Was frei ist, ergibt sich allein aus dem Spielstand: gesammelter Müll, besuchte Orte, gelöste Probleme, entdeckte Tiere, Gäste im Garten. */
 import { KISTE, GARTEN } from './inhalte.js';
-import { geschenkBild } from './zeichen.js';
-const zaehlt = { muell: s => s.muell.length, orte: s => s.fertig.length, rat: s => s.rate.length, tiere: s => s.tiere.length, gaeste: s => s.gaeste.length, tauchen: s => s.tauch.length };
+import { geschenkBild, SCHLOSS } from './zeichen.js';
+import { bildchen, gibtBild } from './bilder.js';
+const zaehlt = { muell: s => s.muell.length, orte: s => s.fertig.length, rat: s => s.rate.length, tiere: s => s.tiere.length, gaeste: s => s.gaeste.length, tauchen: s => s.tauch.length, labor: s => s.reisen ?? 0 };
 /** Wie viel fehlt noch? 0 heißt: frei. bedingung = [Quelle, Anzahl] oder ['gast', Tier] */
 export function fehlt(s, b, orte = 5, rat = 6) { if (!b || s.alles) return 0; const [q, n] = b; if (q === 'gast') return s.gaeste.includes(n) ? 0 : 1; const soll = q === 'orte' ? Math.min(n, orte) : q === 'rat' ? Math.min(n, rat) : n; return Math.max(0, soll - zaehlt[q](s)); }
 export const nochText = (b, n) => b[0] === 'gast' ? KISTE.anlocken : `noch ${n} ${KISTE.quellen[b[0]][n === 1 ? 0 : 1]}`;
@@ -13,7 +14,7 @@ export function kiste(K, orte, rat) {
     ...(orte && !K.ohne.includes('gestalten') ? [['beet:', KISTE.gaertnern, ['orte', 1], 'beet']] : []),
     ...(K.kannGaertnern ? Object.entries(GARTEN.ab).map(([k, b]) => ['g:' + k, `${GARTEN.dinge[k][1]}`, b, 'g']) : [])];
   const offen = () => alles.filter(a => !rest(a[2])).map(a => a[0]);
-  let schau = 0;
+  const schloss = () => { const i = el('span', 'schloss'); i.innerHTML = SCHLOSS; return i; }; let schau = 0;
   const knopfP = K.$('paket');
   /** Der Geschenkknopf oben: zu sehen, solange etwas auszupacken ist */
   function paket() { const n = (K.stand.geschenke = K.stand.geschenke.filter(k => alles.some(a => a[0] === k))).length; knopfP.hidden = !n; if (!n) return; const i = el('span', 'bild'); i.innerHTML = geschenkBild(48); knopfP.replaceChildren(i, el('span', 'zahl', n), el('span', 'wort', KISTE.auspacken)); }
@@ -24,7 +25,7 @@ export function kiste(K, orte, rat) {
     const neu = alles.filter(a => !s.gesehen.includes(a[0]) && !rest(a[2])); if (!neu.length) return; s.gesehen.push(...neu.map(a => a[0])); s.geschenke.push(...neu.map(a => a[0])); K.sichern(); K.jubel(K.ich.d, 40); paket();
     if (!s.ausgepackt || neu.some(a => ['orte', 'rat'].includes(a[2][0]))) return auspacken();
     const f = el('div'), z = knopfP.getBoundingClientRect(); f.id = 'flug'; f.innerHTML = geschenkBild(150); f.append(el('b', '', KISTE.geschenk)); f.style.setProperty('--x', `${z.left + z.width / 2 - innerWidth / 2}px`); f.style.setProperty('--y', `${z.top + 32 - innerHeight * .46}px`); document.body.append(f); knopfP.classList.remove('da'); setTimeout(() => { f.remove(); knopfP.classList.add('da'); }, 2300); }
-  const bildVon = ([id, , , f]) => { const k = id.split(':')[1], b = f === 'beet' ? '🌱' : f === 'g' ? GARTEN.dinge[k][0] : KISTE.faecher[f].dinge[k][1], z = el('span', 'zeichen'); if (/^(#|linear)/.test(b)) { z.classList.add('farbe'); z.style.background = b; } else z.textContent = b; return z; };
+  const bildVon = ([id, , , f]) => { const k = id.split(':')[1], b = f === 'beet' ? 'Pflanze' : f === 'g' ? GARTEN.dinge[k][0] : KISTE.faecher[f].dinge[k][1], z = el('span', 'zeichen'); if (/^(#|linear)/.test(b)) { z.classList.add('farbe'); z.style.background = b; } else z.append(bildchen(b)); return z; };
   /** Ein Geschenk auspacken: erst antippen, dann springt der Deckel auf. */
   function auspacken() {
     const s = K.stand, da = alles.filter(a => s.geschenke.includes(a[0])).sort((a, b) => (b[3] === 'beet') - (a[3] === 'beet')); if (!da.length) return; K.sperren(); K.kam.fest = { ...K.nah(K.ich, 4.2), k: 3 };
@@ -46,7 +47,7 @@ export function kiste(K, orte, rat) {
       const { dinge, titel } = KISTE.faecher[f], look = K.stand.look; K.ich.vor = (f === 'rucksack' ? hinten : vorn).clone();
       const tabs = el('div', 'faecher'); for (const [k, x] of Object.entries(KISTE.faecher)) { const b = knopf(x.titel, () => zeigen(k)); b.setAttribute('aria-pressed', k === f); tabs.append(b); }
       const jetzt = f === 'tier' ? K.begleiter() : look[f] ?? '', l = el('div', 'kleider');
-      for (const [k, [name, bild, b]] of Object.entries(dinge)) { const n = rest(b), t = knopf('', () => { if (n) return; look[f] = k; K.sichern(); K.umziehen(f); zeigen(f); }); const z = el('span', 'zeichen', bild.startsWith('#') || bild.startsWith('linear') ? '' : n ? '🔒' : bild); if (!z.textContent) { z.classList.add('farbe'); z.style.background = bild; if (n) z.textContent = '🔒'; } t.append(z, name, ...(n ? [el('small', '', nochText(b, n))] : [])); t.setAttribute('aria-pressed', jetzt === k); if (n) { t.classList.add('zu'); t.setAttribute('aria-disabled', 'true'); } l.append(t); }
+      for (const [k, [name, bild, b]] of Object.entries(dinge)) { const n = rest(b), t = knopf('', () => { if (n) return; look[f] = k; K.sichern(); K.umziehen(f); zeigen(f); }); const z = el('span', 'zeichen'); if (gibtBild(bild)) z.append(bildchen(bild)); else { z.classList.add('farbe'); z.style.background = bild; } if (n) z.append(schloss()); t.append(z, name, ...(n ? [el('small', '', nochText(b, n))] : [])); t.setAttribute('aria-pressed', jetzt === k); if (n) { t.classList.add('zu'); t.setAttribute('aria-disabled', 'true'); } l.append(t); }
       const da = offen().length, satz = K.stand.look[f] && dinge[K.stand.look[f]]?.[4]; const oben = K.tafel.querySelector('.kleider')?.scrollLeft ?? 0, gleich = K.tafel.dataset.fach === f;
       K.zeige('kiste', tabs, l, el('p', 'klein', satz || KISTE.stand(da, alles.length)), K.reihe(knopf('Fertig', () => { K.ich.vor = vorn; K.kam.neu = true; K.loslassen(); }, 'haupt'))); K.tafel.dataset.fach = f; if (gleich) l.scrollLeft = oben;
     }; K.tafel.dataset.fach = ''; zeigen(fach); }

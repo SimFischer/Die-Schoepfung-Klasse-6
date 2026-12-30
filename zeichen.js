@@ -8,3 +8,6 @@ export const ZEICHEN = {
 };
 /** Das Geschenk: Der Deckel ist eine eigene Gruppe und kann aufspringen. */
 export const geschenkBild = b => s('<path d="M8 22h32v20H8z" fill="#ff7d5c"/><path d="M20 22h8v20h-8z" fill="#ffd34d"/><g class="deckel"><path d="M24 13C17 3 8 6 11 11c2 3 8 3 13 2zM24 13c7-10 16-7 13-2-2 3-8 3-13 2z" fill="#ffd34d"/><path d="M5 13h38v9H5z" fill="#ff9a78"/><path d="M19 13h10v9H19z" fill="#ffe07a"/></g>', b);
+/** Vorhängeschloss für alles, was noch zu ist */
+export const SCHLOSS = s('<path d="M15 23v-7c0-12 18-12 18 0v7" stroke-width="5" stroke="#8a6a45"/><path d="M9 22h30v20H9z" fill="#ffd34d"/><path d="M24 29v6" stroke-width="4"/>', 26);
+export const FUSS = s('<path d="M13 30c-5-8-3-20 3-20s7 10 4 19zM12 34l8-1c1 8-7 9-8 1z" fill="#e8a868"/><path d="M29 24c-4-8-2-19 4-19s7 11 3 20zM29 28l8 1c0 8-8 7-8-1z" fill="#e8a868"/>', 28), SCHAUFEL = s('<path d="M34 6 22 22" stroke="#a5683a" stroke-width="6"/><path d="M30 3l9 7" stroke="#6b7278" stroke-width="5"/><path d="M14 19l13 10-6 12C12 44 5 38 6 29z" fill="#c6d2da"/>', 28), DREH = s('<path d="M38 24a14 14 0 1 1-5-11" stroke="#2d7d46" stroke-width="5"/><path d="M35 4v11H24" stroke="#2d7d46" stroke-width="5"/>', 26);

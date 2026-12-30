@@ -3,7 +3,7 @@ import * as T from './vendor/three.js';
 import { teil, netz, eins, matt, rund, ball, kegel, kasten, knubbel, verlauf } from './welt.js';
 import { Tier, Mensch } from './figuren.js';
 import { einzeln } from './kleintiere.js';
-import { RIFF } from './inhalte.js';
+import { RIFF, TIERE } from './inhalte.js';
 const PI = Math.PI, z = i => { const s = Math.sin(i * 127.1 + 31.7) * 43758.5; return s - Math.floor(s); }, V = (x, y, w) => new T.Vector3(x, y, w);
 const RAND = 27, OBEN = 12.5, sandHoehe = (x, y) => Math.sin(x * .35) * Math.cos(y * .3) * .45 + Math.sin(x * 1.3 + y * .9) * .08 + Math.max(0, Math.hypot(x, y) - 22) * .35;
 const ANEMONE = [-7, -6], WRACK = [12, -11], BOGEN = [1, -15], NETZ = V(-13, 1.5, 10);
@@ -91,7 +91,7 @@ export async function tauchen(K) {
   b.jede = dt => {
     if (los && K.uhr > los) { b.lenk = null; los = 0; }
     b.muell.forEach((m, i) => { if (m.visible && nahe(m.position) < 1.25) { m.visible = false; plastik++; zeigen(); K.melde(RIFF.plastik[i % RIFF.plastik.length], 3); if (plastik === PLASTIK.length) schaffen('plastik', RIFF.plastikFertig); } });
-    entdeckt -= dt; if (entdeckt <= 0) { const t = b.tiere.find(t => !stand.riff.includes(t.art) && nahe(t.h.position) < t.reich); if (t) { entdeckt = 2.5; stand.riff.push(t.art); K.sichern(); const [n, satz] = RIFF.tiere[t.art]; K.fund(RIFF.gefunden(n, stand.riff.length, alle.length), satz, null, 8); zeigen(); if (stand.riff.length === alle.length) schaffen('tiere'); } }
+    entdeckt -= dt; if (entdeckt <= 0) { const t = b.tiere.find(t => !stand.riff.includes(t.art) && nahe(t.h.position) < t.reich); if (t) { entdeckt = 2.5; stand.riff.push(t.art); K.sichern(); const [n, satz] = RIFF.tiere[t.art]; K.fund(RIFF.gefunden(n, stand.riff.length, alle.length), satz, null, 8, '', TIERE.bild[t.art]); zeigen(); if (stand.riff.length === alle.length) schaffen('tiere'); } }
     const amNetz = b.gefangen && nahe(NETZ) < 3.2; if (amNetz !== !tun.hidden) { tun.hidden = !amNetz; tun.textContent = RIFF.netzKnopf; }
     if (!geschafft('delfine')) { const d = Math.min(...b.tiere.filter(t => t.art === 'delfin').map(t => nahe(t.h.position))), alt = Math.floor(mit); mit = d < 5 ? mit + dt : Math.max(0, mit - dt * .4); if (Math.floor(mit) !== alt) zeigen(); if (mit >= 6) { b.freude = 1; schaffen('delfine', RIFF.delfineFertig); } }
     // Der Pfeil zeigt zur nächsten offenen Aufgabe.

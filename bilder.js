@@ -6,4 +6,8 @@ export const gibtBild = n => NR.has(n);
 /** Ein Bildchen als Element. Die Größe bestimmt das Stylesheet (Standard: 1em hoch und breit). */
 export function bildchen(name, klasse = '') { const e = document.createElement('span'), i = NR.get(name) ?? 0; e.className = 'bildchen ' + klasse; e.setAttribute('aria-hidden', 'true'); e.style.backgroundPosition = `${i % SPALTEN / (SPALTEN - 1) * 100}% ${(i / SPALTEN | 0) / (ZEILEN - 1) * 100}%`; e.style.backgroundSize = `${SPALTEN * 100}% ${ZEILEN * 100}%`; return e; }
 /* Das Blatt gleich beim Start laden, damit kein Knopf erst leer erscheint. */
-if (typeof Image !== 'undefined') { const blatt = new Image(); blatt.src = 'bilder/symbole.webp'; blatt.decode?.().catch(() => {}); }
+let blatt = null;
+/** Zeichnet ein Bildchen auf eine Zeichenfläche. */
+export const blattTeil = (x, name, X, Y, g) => { const i = NR.get(name) ?? 0; if (blatt?.complete && blatt.naturalWidth) x.drawImage(blatt, i % SPALTEN * KANTE, (i / SPALTEN | 0) * KANTE, KANTE, KANTE, X, Y, g, g); };
+export const blattDa = () => blatt?.decode?.().catch(() => {});
+if (typeof Image !== 'undefined') { blatt = new Image(); blatt.src = 'bilder/symbole.webp'; blatt.decode?.().catch(() => {}); }

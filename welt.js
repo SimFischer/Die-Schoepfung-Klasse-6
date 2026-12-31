@@ -20,8 +20,8 @@ const glocke = (d, x, z, w) => { const c = richtung(x, z), q = 1 - c.dot(d); ret
 export function flussAbstand(d) { if (d.y < 0) return 99; const [x, z] = karte(d), z1 = T.MathUtils.clamp(z, -9, 23); return Math.hypot(x - flussX(z1), z - z1); }
 /** Aufgeschüttete Inseln: innen flach, am Rand Strand */
 export const inseln = [], INSEL = 5.2;
-const inselHoehe = (d, c, s) => { const l = d.distanceTo(c) * R; if (l > INSEL + .6) return -9; const w = Math.atan2(d.z - c.z, d.x - c.x), r = l * (1 + .1 * Math.sin(w * 3 + s) + .06 * Math.sin(w * 5 + s * 2)); return -1.1 + 1.72 * (1 - sm(r, INSEL * .6, INSEL)); };
-export function land(d) { let h = festland(d); for (const i of inseln) h = Math.max(h, inselHoehe(d, i.d, i.s)); return h; }
+const inselHoehe = (d, c, s, g = INSEL) => { const l = d.distanceTo(c) * R; if (l > g + .6) return -9; const w = Math.atan2(d.z - c.z, d.x - c.x), r = l * (1 + .1 * Math.sin(w * 3 + s) + .06 * Math.sin(w * 5 + s * 2)); return -1.1 + 1.72 * (1 - sm(r, g - 2.1, g)); };
+export function land(d) { let h = festland(d); for (const i of inseln) h = Math.max(h, inselHoehe(d, i.d, i.s, i.g)); return h; }
 function festland(d) {
   const n = rausch(d.x * 3.1 + 5, d.y * 3.1, d.z * 3.1) * .1 + rausch(d.x * 7, d.y * 7 + 9, d.z * 7) * .04, a = Math.acos(T.MathUtils.clamp(d.y, -1, 1));
   const m = Math.max(1.02 - a, .34 - Math.abs(d.z), .7 - (PI - a)) + n;
@@ -32,8 +32,12 @@ function festland(d) {
   const f = flussAbstand(d); if (f < 9) { const [, z] = karte(d), w = 1.15 + 1.5 * Math.exp(-((z + 9) ** 2) / 7); h = mix(Math.min(h, -.55), h, sm(f, w * .75, w * 1.75)); }
   return h;
 }
-const BL = 3.1, BB = .8; // halbe Länge und Breite der Brücke
-export function deck(d) { const [x, z] = karte(d), u = Math.abs(x - ORT.bruecke[0]); return d.y > 0 && u < BL && Math.abs(z - ORT.bruecke[1]) < BB ? .72 + .62 * Math.cos(u / BL * PI / 2) : -9; }
+/** Stege: d = Anfang an Land, v = Richtung aufs Wasser, s = Seite, l = Länge, h = Höhe */
+export const stege = [];
+export function stegHoehe(d) { for (const g of stege) { if (d.distanceToSquared(g.d) > .02) continue; const x = d.dot(g.s) * R, y = d.dot(g.v) * R; if (Math.abs(x) < .6 && y > -.3 && y < g.l) return g.h; } return -9; }
+const BL = 3.1, BB = .8, BOGEN = .95; // halbe Länge und Breite der Brücke, Höhe des Bogens: Ein Ruderboot passt darunter durch.
+export const deck = d => Math.max(brueckenHoehe(d), stegHoehe(d));
+function brueckenHoehe(d) { const [x, z] = karte(d), u = Math.abs(x - ORT.bruecke[0]); return d.y > 0 && u < BL && Math.abs(z - ORT.bruecke[1]) < BB ? .72 + BOGEN * Math.cos(u / BL * PI / 2) : -9; }
 export const boden = d => Math.max(land(d), deck(d));
 export const hindernisse = [];
 /** Am Geländer der Brücke kommt niemand vorbei. */
@@ -196,15 +200,13 @@ export function weltBauen() {
   const [tx, tz] = ORT.theater; hin(netz([teil(kasten(3.4, .35, 2), '#9a6e44', [0, .05, 0]), teil(kasten(.16, 2.4, .16), '#6b4a30', [-1.6, 1.3, -.85]), teil(kasten(.16, 2.4, .16), '#6b4a30', [1.6, 1.3, -.85]), teil(kasten(3.6, .2, .2), '#e3b04a', [0, 2.5, -.85]), ...Array.from({ length: 13 }, (_, i) => teil(rund(.14, .16, 2.2, 6), i % 2 ? '#a8303c' : '#c23f48', [-1.45 + i * .24, 1.35, -.9])), teil(kasten(.7, 1.1, .1), '#5f7fa8', [-.95, .75, -.6]), teil(kegel(.5, .5, 4), '#e3b04a', [-.95, 1.5, -.6]), teil(ball(.26, 1), '#ffd968', [.95, 1.95, -.6])]), tx, tz, Math.PI, 0, 1.5);
   // Zeitweg: zehn Meter, bei jedem Schritt der Weltgeschichte ein Fähnchen
   for (let i = 0; i <= 28; i++) hin(netz([teil(rund((.25 + h3(i, 1, 2) * .06) * STRECK, (.285 + h3(i, 1, 2) * .06) * STRECK, .1, 8 + i % 3), i % 2 ? '#d9cba8' : '#c9b58c', [0, .06, 0])]), ORT.zeitweg[0] - i * .35, (h3(i, 5, 5) - .5) * .16);
-  for (const [m, z, t] of [[0, -.8, '#4a3f6b'], [.14, .8, '#e8b52e'], [6.7, -.8, '#2c7fb0'], [7.5, .8, '#3a8f6a'], [9.83, -.8, '#7a9a3a'], [9.95, .8, '#b0703a'], [10, -.8, '#c8402f']]) hin(netz([teil(rund(.03, .03, 1.1, 5), '#6b4a30', [0, .5, 0]), teil(kasten(.03, .3, .46), t, [0, .9, .24])]), ORT.zeitweg[0] - m - (m === 10 ? .25 : 0), z);
   // Imkerei
   for (const [x, z, t] of [[-1.3, -.6, '#e8b52e'], [-1.6, .5, '#5f9ac0'], [-1.1, 1.5, '#d8765a']]) hin(netz([teil(kasten(.6, .5, .5), t, [0, .45, 0]), teil(kasten(.7, .09, .6), '#f3ead2', [0, .74, 0]), teil(kasten(.3, .05, .04), '#3b2c22', [0, .3, .26]), ...[-.2, .2].map(a => teil(kasten(.07, .3, .4), '#6b4a30', [a, .1, 0]))]), ORT.imkerei[0] + x, ORT.imkerei[1] + z, .9, 0, .45);
   // Staunlabor: eine runde Hütte mit Kuppel
   hin(netz([teil(rund(1.3, 1.4, 1.6, 12), '#e9e2d2', [0, .7, 0]), teil(new T.SphereGeometry(1.42, 12, 6, 0, 2 * PI, 0, PI / 2), '#3f7f9a', [0, 1.45, 0]), teil(kasten(.7, 1.15, .1), '#7a4f34', [0, .6, 1.33]), teil(rund(.3, .3, .1, 12), '#ffe9a8', [.95, .95, .95], [PI / 2, 0, -.78]), teil(rund(.06, .06, .8, 6), '#8a8f94', [.5, 2.9, 0]), teil(ball(.2, 1), '#ffd23f', [.5, 3.35, 0])]), ...ORT.labor, 1.2, 0, 1.6);
   // Brücke
-  const [qx, qz] = ORT.bruecke, N = 22; for (let i = 0; i < N; i++) { const x = qx + (i / (N - 1) - .5) * 2 * (BL - .1), u = Math.abs(x - qx) / BL, d = richtung(x, qz), o = netz([teil(kasten(.287 * STRECK, .09, BB * 2 * STRECK + .1), i % 2 ? '#a87a4c' : '#9a6e44', [0, -.05, 0]), ...(i % 3 ? [] : [-1, 1].map(s => teil(kasten(.09, .8, .09), '#6b4a30', [0, .35, s * BB * STRECK]))), ...[-1, 1].map(s => teil(kasten(.325 * STRECK, .07, .07), '#7a5638', [0, .7, s * BB * STRECK]))]); const n = Math.sin(u * PI / 2) * .31 / STRECK * Math.sign(qx - x); stellen(o, x, qz); o.position.copy(d).multiplyScalar(R + .72 + .62 * Math.cos(u * PI / 2)); o.rotateZ(n); gebaut.add(o); }
-  // Boot
-  const boot = netz([teil(kasten(.75, .3, 1.5), '#b0563c', [0, .08, 0]), teil(kegel(.53, .7, 4), '#b0563c', [0, .08, 1.08], [PI / 2, PI / 4, 0], [1, 1, .4]), teil(kasten(.6, .05, 1.3), '#e8cfa0', [0, .24, 0]), teil(kasten(.72, .06, .25), '#7a5638', [0, .33, -.2])]); gebaut.add(boot);
+  const bruecke = new T.Group(), brueckenStoff = matt.clone(); gebaut.add(bruecke);
+  const [qx, qz] = ORT.bruecke, N = 22; for (let i = 0; i < N; i++) { const x = qx + (i / (N - 1) - .5) * 2 * (BL - .1), u = Math.abs(x - qx) / BL, d = richtung(x, qz), o = netz([teil(kasten(.287 * STRECK, .09, BB * 2 * STRECK + .1), i % 2 ? '#a87a4c' : '#9a6e44', [0, -.05, 0]), ...(i % 3 ? [] : [-1, 1].map(s => teil(kasten(.09, .8, .09), '#6b4a30', [0, .35, s * BB * STRECK]))), ...[-1, 1].map(s => teil(kasten(.325 * STRECK, .07, .07), '#7a5638', [0, .7, s * BB * STRECK]))]); const n = Math.sin(u * PI / 2) * BOGEN / 2 / STRECK * Math.sign(qx - x); stellen(o, x, qz); o.position.copy(d).multiplyScalar(R + .72 + BOGEN * Math.cos(u * PI / 2)); o.rotateZ(n); o.material = brueckenStoff; bruecke.add(o); }
   // Müll: Flaschen, Tüten, Dosen
   const muell = [eins([teil(rund(.09, .09, .3, 7), '#79c9b4', [0, 0, 0], [PI / 2, 0, 0]), teil(rund(.035, .06, .14, 6), '#79c9b4', [0, 0, .2], [PI / 2, 0, 0]), teil(rund(.04, .04, .05, 6), '#d9402f', [0, 0, .29], [PI / 2, 0, 0])]), teil(ball(.2), '#f5f3f0', [0, .03, 0], [0, 0, 0], [1.2, .55, .9]), eins([teil(rund(.09, .09, .24, 9), '#d0453a', [0, 0, 0], [PI / 2, 0, .4]), teil(rund(.092, .092, .05, 9), '#dfe3e6', [0, 0, 0], [PI / 2, 0, .4])])]
     .map((geo, k) => { const m = new T.InstancedMesh(geo, matt, 34); m.frustumCulled = false; m.userData.orte = Array.from({ length: 34 }, () => { const z = -9.5 + zufall() * 24; return [flussX(Math.max(z, -9)) + (zufall() - .5) * (z < -6.5 ? 3.4 : 1.7), z, zufall() * 7, zufall() * 7, .85 + zufall() * .5]; }); welt.add(m); return m; });
@@ -221,7 +223,7 @@ export function weltBauen() {
   const hainNetz = (geo, mat) => { const m = new T.InstancedMesh(geo, mat, hainOrte.length); hainOrte.forEach((x, i) => m.setMatrixAt(i, x)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; welt.add(m); return m; };
   const hain = hainNetz(kiefer(), gross), stuempfe = hainNetz(eins([teil(rund(.16, .2, .3, 8), '#7a5638', [0, .15, 0]), teil(rund(.15, .15, .02, 8), '#e2c08e', [0, .31, 0])]), matt), jung = hainNetz(kiefer(), klein); stuempfe.visible = jung.visible = false; jung.castShadow = false;
   // Bienen kreisen über Garten und Imkerei
-  const biene = eins([teil(ball(.045, 1), '#f0b429', [0, 0, -.01], [0, 0, 0], [1, 1, 1.5]), ...[-.045, 0].map(z => teil(rund(.046, .046, .018, 8), '#3b2c22', [0, 0, z], [PI / 2, 0, 0])), teil(ball(.032, 1), '#4a3626', [0, .005, .066]), ...[-1, 1].flatMap(s => [teil(ball(.04, 1), '#eef7fc', [s * .05, .045, 0], [0, s * .5, s * .35], [1.2, .12, .7]), teil(ball(.009, 0), '#111111', [s * .02, .012, .092])])]), bienen = new T.InstancedMesh(biene, matt, 30); bienen.frustumCulled = false; welt.add(bienen);
+  const biene = eins([teil(ball(.045, 1), '#f0b429', [0, 0, -.01], [0, 0, 0], [1, 1, 1.5]), ...[-.045, 0].map(z => teil(rund(.046, .046, .018, 8), '#3b2c22', [0, 0, z], [PI / 2, 0, 0])), teil(ball(.032, 1), '#4a3626', [0, .005, .066]), ...[-1, 1].flatMap(s => [teil(ball(.04, 1), '#eef7fc', [s * .05, .045, 0], [0, s * .5, s * .35], [1.2, .12, .7]), teil(ball(.009, 0), '#111111', [s * .02, .012, .092])])]), bienen = new T.InstancedMesh(biene, matt, 30); bienen.frustumCulled = false; gebaut.add(bienen);
   // Vögel und Wolken
   // Vögel: Möwe, Schwalbe und Rotkehlchen. Jeder Flügel hat ein Gelenk, damit er sich beim Schlagen biegt.
   const vMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: '#2c3238' }), voegel = new T.Group();
@@ -248,7 +250,7 @@ export function weltBauen() {
   const erbluehen = (i, sofort) => { const s = streu[i]; if (!s.beet) { s.beet = netz([[0, 0], [.34, .12], [-.3, .2], [.1, -.33], [-.24, -.24], [.4, -.26], [-.02, .42]].map(([x, z], k) => BLUMEN[(i + k) % 3]().rotateY(k * 2 + i).translate(x, 0, z)), wieseStoff); s.beet.receiveShadow = false; s.beet.position.copy(s.d).multiplyScalar(R + boden(s.d) - .02); s.beet.quaternion.copy(s.m.quaternion); gebaut.add(s.beet); } s.beet.visible = true; s.beet.scale.setScalar(sofort ? 1.25 : .01); if (!sofort) wachsend.push({ m: s.beet, ab: zeit + .15 }); };
   const inselGruppe = new T.Group(); welt.add(inselGruppe);
   /** Schüttet eine Insel auf. Das Netz folgt derselben Höhe wie land(). */
-  const inselBauen = (x, z) => { const d = richtung(x, z), i = { d, s: x * 3 + z, x, z }, a = V(.31, .2, 1).cross(d).normalize(), b = V().crossVectors(d, a), P = [], C = [], N = 13, W = 30; inseln.push(i); const pkt = (r, w) => { const l = r / N * (INSEL + .25), e = d.clone().addScaledVector(a, Math.cos(w * 2 * PI / W) * l / R).addScaledVector(b, Math.sin(w * 2 * PI / W) * l / R).normalize(); return [e, inselHoehe(e, d, i.s)]; };
+  const inselBauen = (x, z, gr = INSEL, fest = false) => { const d = richtung(x, z), i = { d, s: x * 3 + z, x, z, g: gr, fest }, a = V(.31, .2, 1).cross(d).normalize(), b = V().crossVectors(d, a), P = [], C = [], N = Math.round(gr * 2.5), W = Math.round(gr * 5.8); inseln.push(i); const pkt = (r, w) => { const l = r / N * (gr + .25), e = d.clone().addScaledVector(a, Math.cos(w * 2 * PI / W) * l / R).addScaledVector(b, Math.sin(w * 2 * PI / W) * l / R).normalize(); return [e, inselHoehe(e, d, i.s, gr)]; };
     for (let r = 0; r < N; r++) for (let k = 0; k < W; k++) { const e = [pkt(r, k), pkt(r + 1, k), pkt(r + 1, k + 1), pkt(r, k + 1)]; for (const t of r ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 2]]) { const h = t.reduce((s, j) => s + e[j][1], 0) / 3; c.set(h > .5 ? (h3(r, k, t[1]) > .5 ? '#83ba55' : '#92c25a') : h > .02 ? '#ecd9a0' : '#c9b27c'); for (const j of t) { P.push(...e[j][0].clone().multiplyScalar(R + e[j][1]).toArray()); C.push(c.r, c.g, c.b); } } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); i.m = new T.Mesh(g, matt); i.m.receiveShadow = true; inselGruppe.add(i.m); return i; };
   const inselWeg = i => { inselGruppe.remove(i.m); i.m.geometry.dispose(); inseln.splice(inseln.indexOf(i), 1); };
@@ -273,7 +275,7 @@ export function weltBauen() {
 
   const M = new T.Matrix4(), q = new T.Quaternion(), dq = new T.Quaternion(), e = new T.Euler(); let menge = 0, farbe = -1;
   let bluete = 1;
-  return { welt, gebaut, gelaende, wasser, linde, mond, bank, zaun, schilder, gruen, bunt, fische, voegel, meer, wolken, wolkenStoff, streu, erbluehen, inselBauen, inselWeg, inselGruppe, regenbogen, sonnenball, hain, jung, stuempfe,
+  return { welt, gebaut, /** Fährt ein Boot unter der Brücke durch, wird sie durchsichtig. */ setzeBruecke(da) { const o = brueckenStoff.opacity + ((da ? .28 : 1) - brueckenStoff.opacity) * .12; brueckenStoff.opacity = o > .99 ? 1 : o; const durch = o < .99; if (brueckenStoff.transparent !== durch) { brueckenStoff.transparent = durch; brueckenStoff.needsUpdate = true; } bruecke.children.forEach(b => { b.castShadow = !durch; }); }, gelaende, wasser, linde, mond, bank, zaun, schilder, gruen, bunt, fische, voegel, meer, wolken, wolkenStoff, streu, erbluehen, inselBauen, inselWeg, inselGruppe, regenbogen, sonnenball, hain, jung, stuempfe,
     /** 1 = alles blüht, 0 = kahl */ setzeBluete(v, obst = v > .8) { bluete = v; bunt.wuchs.value = Math.max(.001, v); aepfel.visible = obst; bienen.count = Math.round(30 * Math.max(0, v - .1)); },
     /** alt: der Wald steht. jungGross: Größe der jungen Bäume, 0 = keine. */ setzeWald(alt, jungGross = 0) { hain.visible = alt; stuempfe.visible = !alt && jungGross < .8; jung.visible = !alt && jungGross > 0; klein.wuchs.value = jungGross; jung.castShadow = jungGross > .8; },
     /** 0 = klar, 1 = voller Müll */ setzeMuell(v) { menge = v; const t = Math.round(sm(v, .05, .9) * 100) / 100; if (t !== farbe) { farbe = t; for (const [i, r, g, b, n] of nass) { const k = t * n * .85; wf[i * 3] = mix(r, trueb.r, k); wf[i * 3 + 1] = mix(g, trueb.g, k); wf[i * 3 + 2] = mix(b, trueb.b, k); } w.attributes.color.needsUpdate = true; } },
@@ -295,7 +297,6 @@ export function weltBauen() {
       for (let k = 0; k < wuermer.count; k++) { const d = richtung(7.4 + Math.sin(k * 2.4) * (1 + k % 7) * .42 + Math.sin(t * .5 + k) * .4, 3.2 + Math.cos(k * 2.4) * (1 + k % 5) * .7 + Math.cos(t * .4 + k * 2) * .4), s = Math.max(.05, Math.sin(t * 1.4 + k * 1.9)); wuermer.setMatrixAt(k, M.compose(p.copy(d).multiplyScalar(R + boden(d) + .4 + k % 6 * .16 + Math.sin(t + k) * .12), q, V(s, s, s))); } wuermer.instanceMatrix.needsUpdate = true;
       wolken.rotation.y = t * .008; const gesund = menge < .15; rosen.visible = gesund && gebaut.visible;
       for (const f of fische) { const u = (t * .32 + f.userData.t) % 2.4; f.visible = gesund && u < 1 && !fische.aus; if (!f.visible) continue; const z = f.userData.z + u * 1.1, d = richtung(flussX(Math.max(z, -9)), z); f.position.copy(d).multiplyScalar(R - .25 + Math.sin(u * PI) * 1.05); f.quaternion.setFromUnitVectors(O, d).multiply(dq.setFromEuler(e.set(-Math.cos(u * PI) * 1.1, 0, 0))); }
-      const bd = richtung(flussX(6.3) + .15, 6.3); boot.position.copy(bd).multiplyScalar(R + .06 + Math.sin(t * 1.2) * .02); boot.quaternion.setFromUnitVectors(O, bd).multiply(dq.setFromEuler(e.set(Math.sin(t) * .03, .25, Math.sin(t * 1.3) * .04)));
     } };
 }
 

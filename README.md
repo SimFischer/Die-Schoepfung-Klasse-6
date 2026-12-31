@@ -12,12 +12,14 @@
 - Erde-Rat mit sechs Problemen: Fluss, Wiese, Wald, Schulweg, Müllberg, helle Nacht. Drei gehören zum Spiel, die übrigen sind freiwillig. Nach jeder Entscheidung sieht man, was ein Jahr später daraus geworden ist.
 - Finale „Der siebte Tag“
 - Extras: Müll sammeln, zwölf Tiere entdecken und benennen (1. Mose 2), Staunlabor (Kombinierspiel mit 123 Dingen, fünf Reisen, Staunfragen und eigenen Erfindungen), Reisebuch mit Merkwort
-- Der Laborplanet: Alle Entdeckungen erscheinen dort. Wer eine bekannte Mischung wiederholt, bekommt das Ding noch einmal dazu. Unter „Planet gestalten“ stellen die Kinder ihre Entdeckungen selbst hin, um oder weg.
+- Müll-Aufgaben: Nach 5, 10, 15 und 20 Teilen kommt je eine kurze Aufgabe dazu (sortieren, was wird daraus, wie lange bleibt es liegen, was ist am besten). Sie lassen sich verschieben und im Reisebuch nachholen.
+- Der Laborplanet: Jede Entdeckung verändert ihn. Wind zieht darüber hinweg, Regen fällt aus Wolken, Tiere leben in ihrem Lebensraum, aus einem Haus wird ein Dorf, mit der Zeit wechseln Tag und Nacht. Von Menschen Gemachtes erscheint erst, wenn es Menschen gibt. Was wo liegt, steht in `laborkarte.js`. Mit zwei Fingern kommt man näher heran. Nach dem Finale steht das Labor als eigener Knopf oben bereit.
+- Hilfen im Staunlabor: Der Knopf „Was geht noch?“ zeigt nur Dinge, die sofort etwas Neues ergeben. Nach der ersten Wahl bleiben höchstens sechs Karten. Ein Tipp auf ein Reiseziel gibt dazu einen Hinweis.
 - Euer Garten: den Planeten selbst bepflanzen und mit stapelbaren Blöcken bebauen. Wilde Tiere ziehen ein, wenn ihr Lebensraum stimmt, und lassen sich danach auch selbst hinsetzen.
 - Freischalten: Gesammelter Müll, besuchte Orte, gelöste Probleme und entdeckte Tiere bringen neue Kleidung, Begleiter und Bauteile. Die Bedingungen stehen in `inhalte.js` (`KISTE` und `GARTEN.ab`).
 - Steuerung für das quer liegende iPad: links ein Steuerpad zum Laufen und Schwimmen, rechts mit dem Daumen umsehen. Antippen geht weiterhin.
-- Fahrrad (ab 12 Müllteilen) und Ruderboot (am Steg): schneller unterwegs ohne Motor. Vom Boot aus springen Wale und Delfine.
-- Inseln: beim Gärtnern im Meer aufschütten, mit dem Boot hinfahren, bepflanzen und bebauen.
+- Fahrräder (das erste ab 12 Müllteilen, vier weitere durch Müll, Erde-Rat, Tiere und das Staunlabor) und Ruderboote (an zwölf Stegen): schneller unterwegs ohne Motor. Vom Boot aus springen Wale und Delfine.
+- Inseln: Vogelinsel (Vögel mit dem Fernglas beobachten) und Bauinsel erreicht man nur mit dem Boot. Eigene Inseln lassen sich beim Gärtnern im Meer aufschütten.
 - Geschenke: Es gibt sie nur an wenigen Etappen (6, 12, 18 und 24 Müllteile, 4, 8 und 12 Tiere, 1, 3 und 5 Orte). Neues wird als Geschenk ausgepackt und kann sofort ausprobiert werden. Eine kurze Übung führt ins Gärtnern ein: drei Blumen pflanzen, Schmetterlinge anlocken, Blöcke stapeln.
 - Tutorial zum Mitmachen: laufen, umsehen, Müll sammeln, erste Aufgabe finden
 - Tauchgang am Steg im Süden: selbst durchs Riff schwimmen, acht Meerestiere finden, Plastik bergen, eine Schildkröte befreien und mit Delfinen schwimmen, passend zum fünften Tag

@@ -108,7 +108,7 @@ export class Mensch extends Wesen {
     if (plan.stuhl) { const b = new T.Box3().setFromObject(k.children[2]); k.position.y = -b.min.y; }
   }
   /** Auf dem Fahrrad (this.faehrt) bestimmen die Pedale die Haltung, sonst die Bewegungen der Vorlage. */
-  schritt(dt) { if (this.merkt) { for (const [b, p, q, s] of this.merkt) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); } this.leib.position.set(0, 0, 0); this.innen.rotation.z = 0; this.merkt = null; } super.schritt(dt); if (this.faehrt) { this.merkt = Object.values(this.kn).map(b => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]); this.faehrt.sitzen(this.kn, this.leib, this.innen); } }
+  schritt(dt) { if (this.merkt) { for (const [b, p, q, s] of this.merkt) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); } this.leib.position.set(0, 0, 0); this.innen.rotation.z = 0; this.merkt = null; } const t = this.tempo; if (this.faehrt?.ruhig) this.tempo = 0; super.schritt(dt); this.tempo = t; if (this.faehrt) { this.merkt = Object.values(this.kn).map(b => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]); this.faehrt.sitzen(this.kn, this.leib, this.innen); } }
   /** Gibt den Speicher der Grafikkarte frei. */
   weg() { this.traverse(o => o.geometry?.dispose()); }
 }

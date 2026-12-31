@@ -221,3 +221,5 @@ body:has(#paket:not([hidden])) #ziel{max-width:min(480px,calc(100vw - 690px))}
 #tafel .schrank .reihe button[aria-pressed=true]{background:var(--gruen);color:#fff}.schale{cursor:pointer}
 @media(max-width:1130px){#tafel .laborraum .reihe button,#tafel.laborraum .reihe button{padding:8px 12px;font-size:17px}}
 @media(max-width:1130px){#tafel .reise button.ziel{width:79px;font-size:13px}.reise{gap:4px 5px;padding:8px 9px}}
+/* Lange Wörter wie „Sternenhimmel“ machen ihren Knopf breiter, statt herauszuragen. */
+#tafel .reise button.ziel{width:min-content;min-width:88px;padding-inline:5px}@media(max-width:1130px){#tafel .reise button.ziel{width:min-content;min-width:76px}}
